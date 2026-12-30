@@ -1,0 +1,3 @@
+# Build dependencies for packaging the standalone Windows console zip.
+-r requirements.txt
+pyinstaller>=6.0

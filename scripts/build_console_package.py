@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Build the standalone Windows portable zip for colleagues (no Python needed).
+"""Build the standalone Windows portable zip for the web console (no Python needed).
 
 Produces dist/IOSRecorderConsole-<version>-win-x64.zip containing:
   IOSRecorderConsole/
     IOSRecorderConsole.exe (+ _internal/)
     tools/iproxy/            (from NuGet iMobileDevice-net, SHA256-verified)
-    plugin/IOSRecorder_<ver>_iphoneos-arm64.deb
     licenses/
+    exports/README.txt
     使用说明.txt
 """
 import argparse
 import hashlib
-import io
 import json
 import os
 import shutil
@@ -27,6 +26,12 @@ NUGET_SHA256 = "c5e56223fb5be849f9f599b26898e459a985c9db90ecfe27121ed2eaa1e47b5b
 NATIVE_PREFIX = "runtimes/win-x64/native/"
 KEEP_EXES = ("iproxy.exe", "idevice_id.exe", "ideviceinfo.exe")
 SKIP_DLLS = ("imobiledevice-net-lighthouse.dll",)
+# Optional third-party packages pulled in by PyInstaller hooks but unused by the
+# console at runtime: dropping them cuts the zip from ~43MB to ~15-18MB.
+EXCLUDE_MODULES = (
+    "numpy", "PIL", "cryptography", "jedi", "parso", "matplotlib",
+    "IPython", "pandas", "scipy", "pytest", "setuptools", "pip",
+)
 
 
 def read_version():
@@ -76,12 +81,11 @@ def extract_tools(nupkg_path, out_dir):
             continue
         (out_dir / base).write_bytes(z.read(name))
         kept.append(base)
-    # License files from the NuGet package
     lic_dir = out_dir.parent.parent / "licenses"
     lic_dir.mkdir(parents=True, exist_ok=True)
     for name in z.namelist():
         base = os.path.basename(name)
-        if base in ("LICENSE.txt",) and not name.startswith(NATIVE_PREFIX):
+        if base == "LICENSE.txt" and not name.startswith(NATIVE_PREFIX):
             (lic_dir / ("imobiledevice-net-" + base)).write_bytes(z.read(name))
     (lic_dir / "THIRD_PARTY.txt").write_text(
         "Bundled command-line tools: iproxy, idevice_id, ideviceinfo\n"
@@ -127,24 +131,13 @@ def run_pyinstaller():
         "--hidden-import", "validate_json",
         "--hidden-import", "control_lease",
         "--hidden-import", "convert_to_ascript",
-        str(ROOT / "app" / "desktop_entry.py"),
     ]
+    for mod in EXCLUDE_MODULES:
+        cmd += ["--exclude-module", mod]
+    cmd.append(str(ROOT / "app" / "desktop_entry.py"))
     print("[pyinstaller]", " ".join(cmd))
     subprocess.check_call(cmd, cwd=str(ROOT))
     return dist_dir / "IOSRecorderConsole"
-
-
-def find_deb(version, explicit):
-    if explicit:
-        p = Path(explicit)
-        if not p.exists():
-            raise RuntimeError("DEB not found: %s" % p)
-        return p
-    candidates = sorted((ROOT / "artifacts").glob("*/IOSRecorder-build-*/IOSRecorder_%s_iphoneos-arm64.deb" % version),
-                        key=lambda p: p.stat().st_mtime, reverse=True)
-    if not candidates:
-        raise RuntimeError("No built DEB for version %s under artifacts/; pass --deb" % version)
-    return candidates[0]
 
 
 def write_readme(dest, version):
@@ -153,10 +146,9 @@ def write_readme(dest, version):
         "=====================================================\r\n"
         "\r\n"
         "一、使用前准备（必须满足）\r\n"
-        "1. iPhone 为 Dopamine（多巴胺）rootless 越狱，iOS 15–16，已安装 IOSRecorder 插件。\r\n"
-        "   - 方式 A（推荐，含前台 App 名称识别）：手机用 Filza 安装本压缩包 plugin\\IOSRecorder_%s_iphoneos-arm64.deb，\r\n"
-        "     安装后重启 SpringBoard（respring）或重启手机。\r\n"
-        "   - 方式 B：Sileo 添加软件源 https://hexyao6.github.io/repo/iosrecorder/ 安装（源内版本以页面为准）。\r\n"
+        "1. iPhone 为 Dopamine（多巴胺）rootless 越狱，iOS 15–16，已安装 IOSRecorder 插件：\r\n"
+        "   打开 Sileo，添加软件源 https://hexyao6.github.io/repo/iosrecorder/ ，安装 IOSRecorder。\r\n"
+        "   以后有新版本时在 Sileo 中下拉刷新即可升级。\r\n"
         "2. 电脑已安装 Apple USB 驱动：安装过 iTunes 或微软商店版「Apple Devices」（Apple 设备）即可。\r\n"
         "3. 用 USB 数据线连接电脑与 iPhone，并在手机上点「信任此电脑」。\r\n"
         "\r\n"
@@ -164,7 +156,7 @@ def write_readme(dest, version):
         "1. 解压整个 zip 到任意普通目录（不要只解压 exe，也不要放 C:\\Program Files 等需要管理员权限的目录）。\r\n"
         "2. 双击 IOSRecorderConsole.exe。\r\n"
         "   - 若弹出「Windows 已保护你的电脑」（SmartScreen）：点「更多信息」→「仍要运行」。\r\n"
-        "   - 程序不弹黑框，会自动打开浏览器访问 http://127.0.0.1:%s/ 。\r\n"
+        "   - 程序不弹黑框，会自动打开浏览器访问 http://127.0.0.1:8766/ 。\r\n"
         "3. 页面会自动尝试连接手机（约几秒内完成）。若未连上，确认数据线/驱动后点「连接手机」。\r\n"
         "4. 勾选要录的事件（点击/滑动/长按），按需调整「记录停顿」与「自动停止保险」（默认空闲 30 秒自动停止）。\r\n"
         "5. 点「开始录制」，在手机上操作；完成后点「停止录制」。\r\n"
@@ -178,26 +170,24 @@ def write_readme(dest, version):
         "- 提示未检测到 USB 设备：检查是否信任此电脑、是否装了 iTunes/Apple Devices 驱动、换数据线/USB 口。\r\n"
         "- 点开始录制提示 no_client_connected：控制通道未就绪，重新点「连接手机」。\r\n"
         "- 锁屏/息屏或控制台异常退出：本次录制会按设计丢弃（不导出），重新解锁后开始即可。\r\n"
-        "- 归属说明：未单独注入的第三方 App 也会显示其真实名称（前台应用解析）；桌面/多任务等系统界面的操作显示为 SpringBoard。\r\n"
+        "- 归属说明：未单独注入的第三方 App 的归属显示取决于插件版本，使用 Sileo 源内最新版 IOSRecorder 即可。\r\n"
         "- 端口固定：页面固定使用 8766，转发固定使用 18080 / 18082。若启动失败提示端口被占用，\r\n"
         "  请关闭占用这些端口的其它程序（或已有的控制台实例），日志见同目录 console-error.log。\r\n"
         "- 本程序无需联网（不访问外网），所有数据只在本机与手机之间通过 USB 传输。\r\n"
-    ) % (version, version, "8766")
+    ) % (version,)
     (dest / "使用说明.txt").write_bytes(b"\xef\xbb\xbf" + text.encode("utf-8"))
+    (dest / "exports" / "README.txt").write_text(
+        "控制台导出的 JSON 轨迹文件与 AScript 脚本默认保存在此目录。\r\n", encoding="utf-8-sig")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default=read_version())
-    parser.add_argument("--deb", default=None)
     args = parser.parse_args()
     version = args.version
-    deb = find_deb(version, args.deb)
-    print("[pkg] version=%s deb=%s" % (version, deb))
+    print("[pkg] version=%s" % version)
 
     nupkg = download_nuget(ROOT / "build" / "pkg-cache")
-
-    # Also place tools next to the python source layout for local testing if desired (not needed for frozen).
     built = run_pyinstaller()
 
     stage_root = ROOT / "dist" / ("staging-%s" % version)
@@ -207,10 +197,6 @@ def main():
     shutil.copytree(built, stage)
 
     extract_tools(nupkg, stage / "tools" / "iproxy")
-
-    plugin_dir = stage / "plugin"
-    plugin_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(deb, plugin_dir / deb.name)
     (stage / "exports").mkdir(exist_ok=True)
     write_readme(stage, version)
 
@@ -223,6 +209,7 @@ def main():
                 z.write(p, arcname=p.relative_to(stage_root).as_posix())
     size_mb = zip_path.stat().st_size / (1024 * 1024)
     digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    shutil.rmtree(stage_root)
     print(json.dumps({"zip": str(zip_path), "size_mb": round(size_mb, 2), "sha256": digest}, ensure_ascii=False, indent=2))
 
 

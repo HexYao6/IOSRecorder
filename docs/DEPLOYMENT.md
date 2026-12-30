@@ -105,14 +105,15 @@ $env:HTTPS_PROXY = $env:HTTP_PROXY
 - **导出 AScript**：把会话转换为 `mouse_actions` 指令（click / long_press / move+down+up / sleep），`move` 默认按 30ms 重采样保留速度。
 - **后端接口**：`/api/status`、`/api/connect`、`/api/disconnect`、`/api/record/start|stop|live`、`/api/export`、`/api/export/ascript`、`/api/exports`、`/api/logs`。
 
-## 5.5 打包给同事的 Windows 便携版（无需安装 Python）
+## 5.5 打包 Windows 便携版（无需安装 Python）
 
-运行 `python scripts/build_console_package.py`（需在已构建对应版本插件 DEB 后执行，也可用 `--deb <路径>` 指定），生成 `dist/IOSRecorderConsole-<version>-win-x64.zip`：
+面向 Windows 同事的分发包，详细说明见 [app/README.md](../app/README.md)。
 
-- PyInstaller `--onedir --windowed` 打包 `app/desktop_entry.py`（内嵌 Python/Flask/requests、静态页面与 schema，不弹黑框，异常写同目录 `console-error.log` 并弹窗提示）。
-- `tools/iproxy/` 从 NuGet `iMobileDevice-net 1.3.17` 下载并按固定 SHA256 校验后提取 `iproxy`/`idevice_id`/`ideviceinfo` 与所需 DLL（附许可证文本）。
-- 压缩包内附 `plugin/` 插件 DEB 与 `使用说明.txt`；冻结模式下 `exports/` 位于 exe 同目录，工具优先从 exe 同目录 `tools/iproxy` 查找。
-- 控制台启动后会自动尝试连接手机（`startup_auto_connect`），端口固定 8766 / 18080 / 18082 不做自动避让。
+- 本地打包：`pip install -r app/requirements-build.txt` → `python scripts/build_console_package.py`，生成 `dist/IOSRecorderConsole-<version>-win-x64.zip`。
+- CI 打包：`.github/workflows/console.yml`（`windows-latest`）仅在 `app/**`、`schemas/recording.schema.json`、相关 `scripts/*.py`、`requirements*.txt`、`control` 或该工作流本身变化时触发（也可手动 `workflow_dispatch`），上传 zip 与 `SHA256SUMS.txt` artifact（保留 14 天）；只改插件不会触发它。
+- 打包内容：PyInstaller `--onedir --windowed` 打包 `app/desktop_entry.py`（内嵌 Python/Flask/requests、静态页面与 schema；排除 numpy/PIL/cryptography/jedi 等未使用的第三方包）；`tools/iproxy/` 从 NuGet `iMobileDevice-net 1.3.17` 下载并校验固定 SHA256 后提取（附许可证）；压缩包另含 `exports/README.txt` 与 `使用说明.txt`。
+- 冻结模式下 `exports/` 位于 exe 同目录，工具优先从 exe 同目录 `tools/iproxy` 查找；启动后自动尝试连接手机（`startup_auto_connect`）；端口固定 8766 / 18080 / 18082，不做自动避让。
+- 插件只通过 Sileo 源分发（`https://hexyao6.github.io/repo/iosrecorder/`），便携包不再内嵌插件 DEB。
 
 ## 6. 发布流程（Sileo 软件源）
 
