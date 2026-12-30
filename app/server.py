@@ -60,6 +60,9 @@ import validate_json  # noqa: E402
 from control_lease import ControlLease  # noqa: E402
 import convert_to_ascript  # noqa: E402
 
+if FROZEN and (ROOT / "schemas" / "recording.schema.json").exists():
+    validate_json.SCHEMA_PATH = ROOT / "schemas" / "recording.schema.json"
+
 DEVICE_HTTP = "http://127.0.0.1:18080"
 HTTP_TUNNEL_PORT = 18080
 HTTP_TUNNEL_REMOTE = 18080

@@ -70,7 +70,7 @@ jobs:
           filter_text = open('IOSRecorder.plist', encoding='utf-8').read()
           assert 'com.hexy.recorder.testapp.a' in filter_text and 'com.hexy.recorder.testapp.b' in filter_text
           PY
-          python3 -m py_compile scripts/validate_json.py scripts/test_http.py scripts/build_sileo_repo.py scripts/verify_release.py scripts/convert_to_ascript.py scripts/control_lease.py scripts/control_lease_keeper.py app/server.py \
+          python3 -m py_compile scripts/validate_json.py scripts/test_http.py scripts/build_sileo_repo.py scripts/verify_release.py scripts/convert_to_ascript.py scripts/control_lease.py scripts/control_lease_keeper.py app/server.py app/desktop_entry.py scripts/build_console_package.py \
             tests/http_common.py tests/phase4_common.py tests/test_http_health.py tests/test_record_start.py tests/test_export.py \
             tests/test_device_connection.py tests/test_installation.py tests/test_injection.py \
             tests/test_click.py tests/test_swipe.py tests/test_long_press.py tests/test_cross_app.py \
