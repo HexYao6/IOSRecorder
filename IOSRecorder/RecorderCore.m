@@ -306,7 +306,10 @@ static NSArray *ExpandedActionsWithPauses(NSArray *sortedActions, double thresho
             continue;
         }
         NSString *previousID = [current[@"event_id"] isKindOfClass:[NSString class]] ? current[@"event_id"] : nil;
-        NSString *bundle = [current[@"bundle_id"] isKindOfClass:[NSString class]] ? current[@"bundle_id"] : @"com.apple.springboard";
+        NSString *resolvedBundle = current[@"resolved_bundle_id"];
+        NSString *bundle = [resolvedBundle isKindOfClass:[NSString class]] && [resolvedBundle length] > 0
+            ? resolvedBundle
+            : ([current[@"bundle_id"] isKindOfClass:[NSString class]] ? current[@"bundle_id"] : @"com.apple.springboard");
         NSMutableDictionary *pause = [NSMutableDictionary dictionary];
         pause[@"type"] = IORecorderActionPause;
         pause[@"timestamp"] = @(end);
@@ -319,6 +322,23 @@ static NSArray *ExpandedActionsWithPauses(NSArray *sortedActions, double thresho
             pause[@"event_id"] = [NSString stringWithFormat:@"pause-%lu-%@", (unsigned long)i, [[NSUUID UUID] UUIDString]];
         }
         [out addObject:pause];
+    }
+    return out;
+}
+
+// Strips the internal resolved_bundle_id hint from exported actions and applies
+// it to bundle_id. Kept separate from stored bundle_id so SpringBoard dedupe still
+// recognizes SpringBoard copies until a foreground app copy replaces them.
+static NSArray *MaterializeActionsForExport(NSArray *actions) {
+    NSMutableArray *out = [NSMutableArray arrayWithCapacity:actions.count];
+    for (NSDictionary *action in actions) {
+        NSMutableDictionary *copy = [action mutableCopy];
+        id resolvedBundle = copy[@"resolved_bundle_id"];
+        [copy removeObjectForKey:@"resolved_bundle_id"];
+        if ([resolvedBundle isKindOfClass:[NSString class]] && [resolvedBundle length] > 0) {
+            copy[@"bundle_id"] = resolvedBundle;
+        }
+        [out addObject:copy];
     }
     return out;
 }
@@ -779,7 +799,7 @@ static BOOL IORecorderParseTimeout(id value, double fallback, double maxAllowed,
         return nil;
     }
     NSArray *sorted = SortedActionsByTimestamp(_actions);
-    NSArray *expanded = ExpandedActionsWithPauses(sorted, _pauseThreshold);
+    NSArray *expanded = MaterializeActionsForExport(ExpandedActionsWithPauses(sorted, _pauseThreshold));
     NSDictionary *document = [JSONExporter exportDocumentWithSessionID:_sessionID actions:expanded];
     [_lock unlock];
     return document;

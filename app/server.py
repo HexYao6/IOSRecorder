@@ -28,12 +28,18 @@ from pathlib import Path
 import requests
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 
-ROOT = Path(__file__).resolve().parent.parent
-APP_DIR = Path(__file__).resolve().parent
-STATIC_DIR = APP_DIR / "static"
-EXPORTS_DIR = ROOT / "exports"
+FROZEN = bool(getattr(sys, "frozen", False))
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent)) if FROZEN else Path(__file__).resolve().parent
+EXEC_DIR = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent.parent
+ROOT = BUNDLE_DIR if FROZEN else Path(__file__).resolve().parent.parent
+APP_DIR = (BUNDLE_DIR / "app") if FROZEN else Path(__file__).resolve().parent
+STATIC_DIR = (BUNDLE_DIR / "static") if FROZEN else (APP_DIR / "static")
+EXPORTS_DIR = (EXEC_DIR / "exports") if FROZEN else (ROOT / "exports")
 def locate_tools_dir():
     """Best-effort lookup of the libimobiledevice tools (iproxy/idevice_id/...)."""
+    local_tools = EXEC_DIR / "tools" / "iproxy"
+    if (local_tools / ("iproxy.exe" if os.name == "nt" else "iproxy")).exists():
+        return local_tools
     env_tools = os.environ.get("IOSRECORDER_TOOLS")
     if env_tools and (Path(env_tools) / "iproxy").exists():
         return Path(env_tools) / "iproxy"
@@ -44,7 +50,7 @@ def locate_tools_dir():
         cand = Path("%s:/tools/iproxy" % letter)
         if cand.exists():
             return cand
-    return Path("tools") / "iproxy"
+    return local_tools
 
 
 TOOLS_DIR = locate_tools_dir()
@@ -1110,6 +1116,24 @@ def api_logs():
 # entrypoint
 # ---------------------------------------------------------------------------
 
+def startup_auto_connect(port):
+    """Best-effort auto-connect on startup: open USB tunnels and wait for the lease.
+    Never changes ports on collision; simply tries again until connected."""
+    deadline = time.time() + 45.0
+    while time.time() < deadline:
+        try:
+            session = http_session()
+            resp = session.post("http://127.0.0.1:%d/api/connect" % port, json={}, timeout=15)
+            data = resp.json()
+            if resp.status_code == 200 and data.get("ok"):
+                log("info", "启动自动连接成功（控制通道 %s）" % ("已连接" if (data.get("status") or {}).get("control", {}).get("connected") else "待重连"))
+                return
+        except Exception as exc:  # noqa: BLE001
+            log("info", "启动自动连接重试中：%s" % str(exc)[:80])
+        time.sleep(3.0)
+    log("info", "启动自动连接未在超时内完成；可在页面手动点击「连接手机」")
+
+
 def main():
     parser = argparse.ArgumentParser(description="IOSRecorder local web console")
     parser.add_argument("--port", type=int, default=int(os.environ.get("IOSRECORDER_UI_PORT", DEFAULT_UI_PORT)))
@@ -1121,8 +1145,9 @@ def main():
     log("info", "IOSRecorder 控制台已启动：http://127.0.0.1:%d/ （导出目录 %s）" % (args.port, rel(EXPORTS_DIR)))
     log("info", "工具路径：iproxy=%s idevice_id=%s ideviceinfo=%s" % (
         find_tool("iproxy") or "MISSING", find_tool("idevice_id") or "MISSING", find_tool("ideviceinfo") or "MISSING"))
+    threading.Thread(target=startup_auto_connect, args=(args.port,), daemon=True, name="startup-auto-connect").start()
     if not args.no_browser:
-        threading.Timer(0.8, lambda: webbrowser.open("http://127.0.0.1:%d/" % args.port)).start()
+        threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:%d/" % args.port)).start()
     try:
         app.run(host="127.0.0.1", port=args.port, threaded=True, use_reloader=False)
     finally:

@@ -31,7 +31,70 @@ static NSMutableDictionary<NSValue *, IORecorderTouchState *> *gTouchStates = ni
 static NSString *gCaptureBundleID = nil;
 static IMP gOriginalSendEvent = NULL;
 static unsigned long long gTouchSequence = 0;
+static NSMutableSet<NSString *> *gLoggedFrontmostBundles = nil;
 
+// Invoke a no-argument selector returning an object via IMP, avoiding
+// performSelector ARC/undeclared-selector warnings. Used only on main thread.
+static id IOSBInvokeNoArg(id target, NSString *selectorName) {
+    if (target == nil) {
+        return nil;
+    }
+    SEL sel = NSSelectorFromString(selectorName);
+    if (![target respondsToSelector:sel]) {
+        return nil;
+    }
+    IMP imp = [target methodForSelector:sel];
+    if (imp == NULL) {
+        return nil;
+    }
+    return ((id (*)(id, SEL))imp)(target, sel);
+}
+
+// Apps not listed in IOSRecorder.plist are not injected, so SpringBoard's copy is
+// the only copy of their gestures and its bundle_id would otherwise be
+// com.apple.springboard. Resolve the frontmost application from SpringBoard on
+// the main thread so exported bundle_id reflects the real foreground app.
+static NSString *IORecorderFrontmostAppBundleID(void) {
+    if (![NSThread isMainThread]) {
+        return nil;
+    }
+    @try {
+        id sb = [UIApplication sharedApplication];
+        Class controllerClass = NSClassFromString(@"SBApplicationController");
+        id controller = controllerClass ? IOSBInvokeNoArg(controllerClass, @"sharedInstance") : nil;
+
+        NSArray *targets = @[sb ?: (id)[NSNull null], controller ?: (id)[NSNull null]];
+        NSArray<NSString *> *selectors = @[@"_accessibilityFrontMostApplication",
+                                           @"frontmostApplication",
+                                           @"frontMostApplication"];
+        for (id target in targets) {
+            if ([target isKindOfClass:[NSNull class]]) {
+                continue;
+            }
+            for (NSString *selName in selectors) {
+                id app = IOSBInvokeNoArg(target, selName);
+                if (app == nil || [app isKindOfClass:[NSNull class]]) {
+                    continue;
+                }
+                NSString *bundle = IOSBInvokeNoArg(app, @"bundleIdentifier");
+                if (![bundle isKindOfClass:[NSString class]] || bundle.length == 0) {
+                    bundle = IOSBInvokeNoArg(app, @"displayIdentifier");
+                }
+                if ([bundle isKindOfClass:[NSString class]] && bundle.length > 0
+                    && ![bundle isEqualToString:@"com.apple.springboard"]) {
+                    if (gLoggedFrontmostBundles != nil && ![gLoggedFrontmostBundles containsObject:bundle]) {
+                        [gLoggedFrontmostBundles addObject:bundle];
+                        IORecorderLog(@"frontmost bundle resolved=%@ (SpringBoard capture)", bundle);
+                    }
+                    return bundle;
+                }
+            }
+        }
+    } @catch (NSException *exception) {
+        IORecorderLog(@"frontmost bundle resolve failed: %@", exception.reason ?: @"?");
+    }
+    return nil;
+}
 // Swipe trajectory sampling: keep intermediate move points (normalized) so the
 // exported swipe carries the real finger path, not just start/end.
 // 0.4.3: use `coalescedTouchesForTouch:` so every touch sample the digitizer
@@ -227,6 +290,12 @@ static void IORecorderProcessTouches(NSSet<UITouch *> *touches, UIEvent *event) 
             action[@"process_id"] = @(getpid());
             action[@"event_id"] = eventID;
             action[@"touch_id"] = touchID;
+            if ([gCaptureBundleID isEqualToString:@"com.apple.springboard"]) {
+                NSString *frontmostBundle = IORecorderFrontmostAppBundleID();
+                if (frontmostBundle.length > 0) {
+                    action[@"resolved_bundle_id"] = frontmostBundle;
+                }
+            }
             if ([type isEqualToString:IORecorderActionSwipe]) {
                 NSMutableArray *path = [NSMutableArray arrayWithCapacity:state.pathSamples.count + 1];
                 NSMutableArray *times = [NSMutableArray arrayWithCapacity:state.pathTimes.count + 1];
@@ -311,6 +380,7 @@ void IORecorderTouchCaptureInstall(void) {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         gTouchStates = [NSMutableDictionary dictionary];
+        gLoggedFrontmostBundles = [NSMutableSet set];
         gCaptureBundleID = IORecorderBundleIdentifier();
         Method method = class_getInstanceMethod([UIApplication class], @selector(sendEvent:));
         if (method == NULL) {

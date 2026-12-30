@@ -6,7 +6,7 @@
 #import <sys/stat.h>
 #import <unistd.h>
 
-NSString * const IORecorderVersionString = @"0.4.6";
+NSString * const IORecorderVersionString = @"0.4.7";
 
 NSString *IORecorderDataDirectory(void) {
     return @"/var/mobile/Library/IOSRecorder";
