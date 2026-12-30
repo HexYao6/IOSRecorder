@@ -1,0 +1,1 @@
+{ Filter = { Bundles = ( "com.apple.springboard", "com.apple.Preferences", "com.apple.mobilesafari", "com.apple.DemoApp", "com.apple.tips", "com.ownbook.notes", "com.opa334.TrollStore", "com.liguangming.Shadowrocket", "com.hexy.recorder.testapp.a", "com.hexy.recorder.testapp.b" ); }; }

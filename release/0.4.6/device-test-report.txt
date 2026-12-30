@@ -1,0 +1,41 @@
+IOSRecorder Phase 4 Device Test Report
+Generated: 2026-12-30T12:30:31+08:00
+Verdict: PASS
+
+Device: iPhone10,3 | iOS 15.5 (19F77) | arch iphoneos-arm64 | Dopamine rootless (/var/jb) | udid device-b0bc55ed
+Plugin: com.hexy.iosrecorder 0.4.6 | build run 52672834865 | test apps com.hexy.iosrecorder.testapps 1.0.2
+
+Tests: 15 total, 15 passed, 0 failed, 0 skipped | Checks: 219/219 passed
+
+[PASSED] device_connection - Device connection (USB, iproxy, SSH, HTTP) (9/9 checks)
+[PASSED] installation - DEB installation and test app registration (18/18 checks)
+[PASSED] injection - Tweak injection (SpringBoard + test apps) (14/14 checks)
+[PASSED] http_health - HTTP /health (1/1 checks)
+    log: logs/tests/http_health-http-output.txt
+[PASSED] record_start - HTTP /record/start lifecycle (3/3 checks)
+    log: logs/tests/record_start-http-output.txt
+[PASSED] export - HTTP /record/export schema (1/1 checks)
+    log: logs/tests/export-http-output.txt
+[PASSED] click - Real touch: click on test app (15/15 checks)
+    log: logs/tests/click-export.json
+[PASSED] swipe - Real touch: swipe on test app (28/28 checks)
+    log: logs/tests/swipe-export.json
+[PASSED] long_swipe - Real touch: long swipe >10s (>1024 path points, IPC 512KB buffer) (16/16 checks)
+    log: logs/tests/long-swipe-export.json
+[PASSED] long_press - Real touch: long press on test app (18/18 checks)
+    log: logs/tests/long_press-export.json
+[PASSED] cross_app - Real touch: cross-app aggregation (Test A + Test B) (18/18 checks)
+    log: logs/tests/cross-app-export.json
+[PASSED] abnormal_exit - Abnormal exit: test app killed during recording (18/18 checks)
+    log: logs/tests/abnormal-exit-export.json
+    log: logs/tests/abnormal-exit-init.log
+[PASSED] long_recording - Long recording session stability (17/17 checks)
+    log: logs/tests/long-recording-export.json
+[PASSED] http_automation - Full HTTP automation suite (scripts/test_http.py) (23/23 checks)
+    log: logs/tests/http_automation-output.txt
+    log: reports/http-test-report.txt
+[PASSED] console_pause - console_pause (20/20 checks)
+    log: logs/tests/console-pause-export.json
+
+Screenshots: reports/screenshots (0 files) - see UNAVAILABLE.txt
+Logs: logs/tests

@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOSRecorder 控制台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%233b82f6'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%230b1220'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #111a2b;
+  --panel-2: #16233a;
+  --border: #22314f;
+  --border-soft: #1b2942;
+  --text: #e6edf7;
+  --muted: #8ca0bf;
+  --faint: #5c708f;
+  --accent: #3b82f6;
+  --green: #34d399;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --click: #3b82f6;
+  --swipe: #22c55e;
+  --long: #f59e0b;
+  --mono: "Cascadia Code", "Consolas", "Menlo", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  min-width: 1080px;
+}
+.mono { font-family: var(--mono); }
+.hidden { display: none !important; }
+
+/* ---------- header ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 26px;
+  background: linear-gradient(180deg, #101c33 0%, #0e1729 100%);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #1d4ed8 0%, #0b2a63 70%);
+  border: 1px solid #2c4f86;
+}
+.logo svg { width: 22px; height: 22px; }
+.brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .3px; }
+.brand p { margin: 1px 0 0; font-size: 11.5px; color: var(--muted); }
+.conn { display: flex; align-items: center; gap: 10px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+}
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.pill.online { color: #a7f3d0; border-color: #1f5c46; background: #0e2a22; }
+.pill.online::before { background: var(--green); box-shadow: 0 0 8px rgba(52, 211, 153, .8); }
+.pill.warn { color: #fde68a; border-color: #6b5416; background: #2a2210; }
+.pill.warn::before { background: var(--amber); }
+.pill.offline { color: #fca5a5; border-color: #63302f; background: #2a1414; }
+.pill.offline::before { background: var(--red); }
+
+/* ---------- buttons ---------- */
+.btn {
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+  padding: 8px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .05s, opacity .15s;
+  font-family: inherit;
+}
+.btn:hover:not(:disabled) { background: #1d2f4d; border-color: #33507d; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .42; cursor: not-allowed; }
+.btn.primary { background: #1d4ed8; border-color: #2563eb; }
+.btn.primary:hover:not(:disabled) { background: #2563eb; }
+.btn.success { background: #047857; border-color: #059669; }
+.btn.success:hover:not(:disabled) { background: #059669; }
+.btn.danger { background: #7f1d1d; border-color: #b91c1c; }
+.btn.danger:hover:not(:disabled) { background: #b91c1c; }
+.btn.ghost { background: transparent; }
+.btn.big { padding: 13px 22px; font-size: 15px; border-radius: 11px; flex: 1; }
+.btn.tiny { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
+
+/* ---------- layout ---------- */
+main { padding: 18px 26px 40px; max-width: 1560px; margin: 0 auto; }
+.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 16px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 12px;
+  padding: 12px 16px; min-height: 76px;
+}
+.card .k { font-size: 11.5px; color: var(--faint); letter-spacing: .5px; text-transform: uppercase; }
+.card .v { margin-top: 4px; font-size: 14.5px; font-weight: 600; word-break: break-all; }
+.card .v.muted { color: var(--muted); font-weight: 500; font-size: 13px; }
+
+.grid-main { display: grid; grid-template-columns: 400px 1fr; gap: 16px; margin-bottom: 16px; align-items: stretch; }
+.grid-bottom { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; margin-bottom: 16px; }
+.panel {
+  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 14px;
+  padding: 16px 18px;
+}
+.panel h2 {
+  margin: 0 0 12px; font-size: 14.5px; font-weight: 700; letter-spacing: .3px;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel h2 .hint { font-weight: 500; }
+.hint { color: var(--muted); font-size: 12px; }
+.grow { flex: 1; }
+
+/* ---------- record panel ---------- */
+.rec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.rec-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+}
+.rec-badge.recording { color: #fecaca; border-color: #7f1d1d; background: #2a1113; }
+.rec-badge.recording::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--red);
+  animation: pulse 1.1s infinite ease-in-out;
+}
+.rec-badge.stopped { color: #bfdbfe; border-color: #1e3a8a; background: #101f3f; }
+@keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(248,113,113,.55); } 50% { opacity: .55; box-shadow: 0 0 0 6px rgba(248,113,113,0); } }
+.timer { font-family: var(--mono); font-size: 30px; font-weight: 700; letter-spacing: 1px; color: var(--text); }
+.session-line { font-size: 11.5px; color: var(--muted); margin: 2px 0 14px; word-break: break-all; }
+.session-line code { font-family: var(--mono); color: #a5c4f5; }
+.evt-options { display: flex; gap: 8px; margin-bottom: 14px; }
+.evt-opt {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 8px 6px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--panel-2); cursor: pointer; user-select: none; font-size: 13px; font-weight: 600;
+}
+.evt-opt input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+.evt-opt .dot { width: 9px; height: 9px; border-radius: 50%; }
+.evt-opt.c-click .dot { background: var(--click); }
+.evt-opt.c-swipe .dot { background: var(--swipe); }
+.evt-opt.c-long .dot { background: var(--long); }
+.evt-opt.c-pause .dot { background: #94a3b8; }
+.evt-opt:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.pause-opt { display: flex; align-items: center; gap: 8px; margin: -6px 0 14px; flex-wrap: wrap; }
+.pause-opt input[type="number"] {
+  width: 70px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--text); font-family: var(--mono); font-size: 13px;
+}
+.pause-opt input[type="number"]:disabled { opacity: .5; }
+select.ctrl {
+  padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--text); font-family: inherit; font-size: 13px;
+}
+.rec-actions { display: flex; gap: 10px; margin-bottom: 16px; }
+.stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.stat {
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+  padding: 9px 6px; text-align: center;
+}
+.stat .n { font-family: var(--mono); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.stat .l { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.stat.total .n { color: var(--text); }
+.stat.click .n { color: #7fb3ff; }
+.stat.swipe .n { color: #6ee7a0; }
+.stat.long .n { color: #fcd34d; }
+.stat.pause .n { color: #cbd5e1; }
+
+/* ---------- live panel ---------- */
+.live-panel { display: flex; flex-direction: column; min-height: 420px; }
+.live-body { display: grid; grid-template-columns: 1fr 268px; gap: 16px; flex: 1; min-height: 0; }
+.timeline-wrap { min-height: 0; overflow: auto; border: 1px solid var(--border-soft); border-radius: 10px; background: #0d1626; max-height: 430px; }
+.timeline-wrap table { width: 100%; border-collapse: collapse; }
+.timeline-wrap thead th {
+  position: sticky; top: 0; z-index: 2; background: #132036; color: var(--muted);
+  font-size: 11.5px; font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.timeline-wrap tbody td { padding: 6px 10px; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; white-space: nowrap; }
+.timeline-wrap tbody tr:hover { background: rgba(59, 130, 246, .07); }
+.timeline-wrap td.num { color: var(--faint); font-family: var(--mono); font-size: 11.5px; }
+.timeline-wrap td.mono { font-family: var(--mono); font-size: 12px; color: #c7d5ea; }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; color: var(--tag); border: 1px solid color-mix(in srgb, var(--tag) 45%, transparent);
+  background: color-mix(in srgb, var(--tag) 14%, transparent);
+}
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tag); }
+.empty {
+  display: flex; align-items: center; justify-content: center; color: var(--faint);
+  font-size: 12.5px; padding: 26px 10px;
+}
+.timeline-empty { flex-direction: column; gap: 6px; height: 100%; min-height: 200px; }
+.canvas-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+#trailCanvas {
+  width: 100%; height: 360px; display: block; border-radius: 10px;
+  background: #0d1626; border: 1px solid var(--border-soft);
+}
+.legend { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.legend .lg-click { background: var(--click); }
+.legend .lg-swipe { background: var(--swipe); }
+.legend .lg-long { background: var(--long); }
+
+/* ---------- export panel ---------- */
+.export-panel .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.export-result {
+  margin-top: 14px; padding: 12px 14px; border-radius: 11px;
+  background: var(--panel-2); border: 1px solid var(--border);
+}
+.export-result .file-name { font-family: var(--mono); font-size: 12.5px; color: #cfe0f7; word-break: break-all; }
+.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.badge.ok { color: #a7f3d0; background: #0e2a22; border: 1px solid #1f5c46; }
+.badge.bad { color: #fecaca; background: #2a1113; border: 1px solid #7f1d1d; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.chip { padding: 2px 9px; border-radius: 7px; background: #0d1626; border: 1px solid var(--border-soft); font-size: 12px; color: #c7d5ea; }
+.chip b { font-family: var(--mono); color: var(--text); margin-left: 4px; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ---------- history ---------- */
+.history-panel table { width: 100%; border-collapse: collapse; }
+.history-panel thead th {
+  text-align: left; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.history-panel tbody td { padding: 7px 8px; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; vertical-align: middle; }
+.history-panel tbody tr:hover { background: rgba(59, 130, 246, .06); }
+.history-panel .file-cell { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; color: #cfe0f7; }
+.history-actions { display: flex; gap: 6px; }
+.history-wrap { max-height: 300px; overflow: auto; }
+
+/* ---------- logs ---------- */
+.logs-panel h2 { justify-content: space-between; }
+#logBox {
+  margin: 0; padding: 12px 14px; border-radius: 10px; background: #0a1322; border: 1px solid var(--border-soft);
+  font-family: var(--mono); font-size: 12px; line-height: 1.65; color: #b9c8dd;
+  height: 170px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+}
+.log-INFO { color: #7dd3fc; }
+.log-WARN { color: #fcd34d; }
+.log-ERROR { color: #fca5a5; }
+
+/* ---------- toast ---------- */
+#toast {
+  position: fixed; right: 24px; bottom: 24px; z-index: 100; display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast-item {
+  min-width: 220px; max-width: 420px; padding: 11px 15px; border-radius: 11px;
+  background: #16233a; border: 1px solid var(--border); color: var(--text);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45); font-size: 13px;
+  animation: toastIn .18s ease-out;
+}
+.toast-item.success { border-color: #1f5c46; background: #10281f; color: #bbf7d0; }
+.toast-item.error { border-color: #7f1d1d; background: #2a1113; color: #fecaca; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #243552; border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#93c5fd" stroke-width="1.6"/><circle cx="12" cy="12" r="3.6" fill="#60a5fa"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1>IOSRecorder 控制台</h1>
+      <p>Rootless iOS 15–16 · 真实触摸采集与 JSON 导出</p>
+    </div>
+  </div>
+  <div class="conn">
+    <span id="connPill" class="pill offline">正在检测设备…</span>
+    <button id="btnConnect" class="btn primary">连接手机</button>
+    <button id="btnDisconnect" class="btn ghost">断开</button>
+  </div>
+</header>
+
+<main>
+  <section class="cards">
+    <div class="card"><div class="k">USB 设备</div><div class="v" id="cardUsb">—</div></div>
+    <div class="card"><div class="k">设备信息</div><div class="v" id="cardModel">—</div></div>
+    <div class="card"><div class="k">屏幕分辨率</div><div class="v" id="cardScreen">—</div></div>
+    <div class="card"><div class="k">插件服务</div><div class="v" id="cardService">—</div></div>
+    <div class="card"><div class="k">USB 转发隧道</div><div class="v" id="cardTunnel">—</div></div>
+  </section>
+
+  <section class="grid-main">
+    <!-- 录制控制 -->
+    <div class="panel record-panel">
+      <div class="rec-head">
+        <h2 style="margin:0;">录制控制</h2>
+        <span id="recBadge" class="rec-badge idle">空闲</span>
+      </div>
+      <div class="timer" id="timer">00:00</div>
+      <div class="session-line">会话：<code id="sessionLabel">—</code></div>
+
+      <div class="evt-options">
+        <label class="evt-opt c-click"><input type="checkbox" class="evt-toggle" value="click" checked><span class="dot"></span>点击</label>
+        <label class="evt-opt c-swipe"><input type="checkbox" class="evt-toggle" value="swipe" checked><span class="dot"></span>滑动</label>
+        <label class="evt-opt c-long"><input type="checkbox" class="evt-toggle" value="long_press" checked><span class="dot"></span>长按</label>
+      </div>
+      <div class="pause-opt">
+        <label class="evt-opt c-pause"><input type="checkbox" id="pauseToggle" checked><span class="dot"></span>记录停顿</label>
+        <span class="hint">间隔 ≥</span>
+        <input type="number" id="pauseThreshold" min="10" max="600000" step="10" value="50">
+        <span class="hint" title="两次操作之间的空闲间隔达到该毫秒数时，在导出 JSON 中插入一条 pause 动作（50ms = 0.05s）">毫秒</span>
+      </div>
+      <div class="pause-opt">
+        <span class="hint">自动停止：空闲</span>
+        <input type="number" id="idleTimeout" min="0" max="3600" step="5" value="30" title="首个动作后无操作超过该秒数自动停止录制（0=关闭）；手指按住期间（含长按）不算空闲">
+        <span class="hint">秒</span>
+        <span class="hint">最长</span>
+        <input type="number" id="maxDurationMin" min="0" max="1440" step="5" value="60" title="单次录制最长分钟数，到时自动停止并归档（0=关闭）">
+        <span class="hint">分钟</span>
+        <span class="hint">最多动作</span>
+        <input type="number" id="maxActions" min="0" max="50000" step="1000" value="50000" title="达到动作数上限自动停止并归档（0=默认 50000）">
+      </div>
+
+      <div class="rec-actions">
+        <button id="btnStart" class="btn success big">● 开始录制</button>
+        <button id="btnStop" class="btn danger big" disabled>■ 停止录制</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat total"><div class="n" id="statTotal">0</div><div class="l">总事件</div></div>
+        <div class="stat click"><div class="n" id="statClick">0</div><div class="l">点击</div></div>
+        <div class="stat swipe"><div class="n" id="statSwipe">0</div><div class="l">滑动</div></div>
+        <div class="stat long"><div class="n" id="statLong">0</div><div class="l">长按</div></div>
+        <div class="stat pause"><div class="n" id="statPause">0</div><div class="l">停顿</div></div>
+      </div>
+    </div>
+
+    <!-- 实时事件 + 轨迹 -->
+    <div class="panel live-panel">
+      <h2>实时事件 <span class="hint" id="liveCount"></span></h2>
+      <div class="live-body">
+        <div class="timeline-wrap">
+          <table id="eventTable">
+            <thead>
+              <tr><th>#</th><th>时间</th><th>类型</th><th>应用</th><th>坐标 / 轨迹</th><th>时长</th></tr>
+            </thead>
+            <tbody id="eventTbody"></tbody>
+          </table>
+          <div id="emptyEvents" class="empty timeline-empty">
+            <span>尚无事件</span>
+            <span class="hint">连接设备并开始录制后，在手机上触摸即可实时显示</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="trailCanvas"></canvas>
+          <div class="legend">
+            <span><i class="lg-click"></i>点击</span>
+            <span><i class="lg-swipe"></i>滑动</span>
+            <span><i class="lg-long"></i>长按</span>
+            <span class="hint">归一化坐标 0–1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-bottom">
+    <!-- 导出 -->
+    <div class="panel export-panel">
+      <h2>导出</h2>
+      <p class="hint" style="margin:0 0 12px;">将当前录制会话导出为 JSON（写入项目 exports/ 目录，并可下载 / 预览）。坐标保留 0–1 归一化值，同时按所选目标分辨率附带像素字段（x_px / y_px / start_px / end_px / path_px）与 screen 元数据。</p>
+      <div class="row">
+        <label class="hint" for="targetScreen">目标分辨率</label>
+        <select id="targetScreen" class="ctrl">
+          <option value="auto">当前连接手机</option>
+          <option value="iphone-x">iPhone X · 1125×2436</option>
+          <option value="iphone-xr">iPhone XR · 828×1792</option>
+        </select>
+        <button id="btnExport" class="btn success" disabled>导出 JSON</button>
+        <button id="btnExportAscript" class="btn ghost" disabled title="把当前会话转换成 ascript 的 mouse_actions 列表（.py），可直接用 run_mouse_actions 回放">导出 AScript</button>
+        <span class="hint" id="exportHint">连接设备后可用</span>
+      </div>
+      <div class="pause-opt" style="margin:8px 0 0;">
+        <label class="hint" for="ascriptStep">move 步长</label>
+        <input type="number" id="ascriptStep" min="10" max="500" step="5" value="30">
+        <span class="hint">毫秒（滑动轨迹按此间隔重采样；默认 30ms，与手指移动 API 的最小粒度和手动录制脚本一致）</span>
+      </div>
+      <div class="hint" style="margin:6px 0 0;">AScript：按目标分辨率把点击/长按/滑动(轨迹折线)/停顿转换为 down / move / up / click / sleep 指令列表（长按映射为按住时长，滑动把 120Hz 轨迹按 move 步长重采样，保留真实速度）。</div>
+      <div id="lastExport" class="export-result hidden"></div>
+      <div id="lastAscript" class="export-result hidden"></div>
+    </div>
+
+    <!-- 导出记录 -->
+    <div class="panel history-panel">
+      <h2 style="justify-content:space-between;">导出记录
+        <button id="btnRefreshExports" class="btn tiny ghost">刷新</button>
+      </h2>
+      <div class="history-wrap">
+        <table>
+          <thead><tr><th>文件</th><th>会话</th><th>事件</th><th>大小</th><th>时间</th><th>操作</th></tr></thead>
+          <tbody id="exportTbody"></tbody>
+        </table>
+        <div id="emptyExports" class="empty">暂无导出文件</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel logs-panel">
+    <h2>运行日志 <button id="btnToggleLogs" class="btn tiny ghost">折叠</button></h2>
+    <pre id="logBox"></pre>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = (sel) => document.querySelector(sel);
+const TYPE_META = {
+  click: { label: "点击", color: "#3b82f6" },
+  swipe: { label: "滑动", color: "#22c55e" },
+  long_press: { label: "长按", color: "#f59e0b" },
+  pause: { label: "停顿", color: "#94a3b8" }
+};
+const BUNDLE_LABEL = {
+  "com.hexy.recorder.testapp.a": "RecTest A",
+  "com.hexy.recorder.testapp.b": "RecTest B",
+  "com.apple.springboard": "SpringBoard",
+  "com.apple.Preferences": "设置",
+  "com.apple.mobilesafari": "Safari"
+};
+
+const state = {
+  status: null,
+  connected: false,
+  recording: false,
+  sessionId: null,
+  actions: [],
+  live: null,
+  exportsList: [],
+  startedAt: null,
+  actionBusy: false,
+  polling: false,
+  lastToastDiscard: false,
+  disconnectStreak: 0,
+  logsSig: ""
+};
+
+/* ---------------- helpers ---------------- */
+async function api(path, opts = {}) {
+  const init = { method: opts.method || "GET", headers: {} };
+  if (opts.body !== undefined) {
+    init.headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(opts.body);
+  }
+  let resp;
+  try {
+    resp = await fetch(path, init);
+  } catch (e) {
+    const err = new Error("无法连接本地控制台服务（请确认 app/server.py 正在运行）");
+    err.status = 0;
+    throw err;
+  }
+  let data = null;
+  try { data = await resp.json(); } catch (e) { data = null; }
+  if (!resp.ok) {
+    const msg = (data && data.error) ? data.error : ("请求失败（HTTP " + resp.status + "）");
+    const err = new Error(msg);
+    err.status = resp.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+function toast(msg, type = "info") {
+  const box = $("#toast");
+  const item = document.createElement("div");
+  item.className = "toast-item " + type;
+  item.textContent = msg;
+  box.appendChild(item);
+  setTimeout(() => { item.style.opacity = "0"; item.style.transition = "opacity .3s"; }, 2800);
+  setTimeout(() => item.remove(), 3200);
+  while (box.children.length > 4) box.firstChild.remove();
+}
+
+function two(n) { return String(n).padStart(2, "0"); }
+function formatClock(epochSec) {
+  if (!epochSec && epochSec !== 0) return "—";
+  const d = new Date(Number(epochSec) * 1000);
+  if (isNaN(d.getTime())) return "—";
+  return two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds()) + "." + String(d.getMilliseconds()).padStart(3, "0");
+}
+function formatDuration(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  return two(m) + ":" + two(s % 60);
+}
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1024 / 1024).toFixed(2) + " MB";
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+}
+function bundleLabel(b) {
+  if (BUNDLE_LABEL[b]) return BUNDLE_LABEL[b];
+  if (!b) return "—";
+  const parts = String(b).split(".");
+  return parts[parts.length - 1] || b;
+}
+function shortUdid(u) { return u ? (String(u).slice(0, 8) + "…") : "—"; }
+function fmtXY(p) { return "(" + Number(p.x).toFixed(3) + ", " + Number(p.y).toFixed(3) + ")"; }
+function clamp01(v) { const n = Number(v) || 0; return Math.min(1, Math.max(0, n)); }
+
+/* ---------------- status rendering ---------------- */
+function applyButtonStates() {
+  const st = state.status;
+  const busy = state.actionBusy;
+  $("#btnConnect").disabled = busy || !st || state.connected || !st.usb || st.usb.count === 0;
+  $("#btnDisconnect").disabled = busy || !st || !st.tunnels || !st.tunnels.http.open;
+  const ctrlReady = !!(st && st.control && st.control.connected);
+  $("#btnStart").disabled = busy || !state.connected || !ctrlReady || state.recording;
+  $("#btnStop").disabled = busy || !state.connected || !state.recording;
+  $("#btnExport").disabled = busy || !state.connected;
+  $("#btnExportAscript").disabled = busy || !state.connected;
+  $("#exportHint").textContent = state.connected
+    ? (state.recording ? "导出当前录制快照" : (state.sessionId ? "导出当前会话" : "设备上尚无会话，先开始一次录制"))
+    : "连接设备后可用";
+  document.querySelectorAll(".evt-toggle").forEach((el) => {
+    el.disabled = busy || !state.connected || state.recording;
+  });
+  const pauseToggle = $("#pauseToggle");
+  const pauseThreshold = $("#pauseThreshold");
+  if (pauseToggle) pauseToggle.disabled = busy || !state.connected || state.recording;
+  if (pauseThreshold) pauseThreshold.disabled = busy || !state.connected || state.recording || !pauseToggle.checked;
+  ["idleTimeout", "maxDurationMin", "maxActions"].forEach((id) => {
+    const el = $("#" + id);
+    if (el) el.disabled = busy || !state.connected || !ctrlReady || state.recording;
+  });
+}
+
+function renderStatus(st) {
+  state.status = st;
+  state.disconnectStreak = 0;
+  state.connected = !!(st && st.connected);
+  state.recording = !!(st && st.recording);
+  state.sessionId = (st && st.session_id) ? st.session_id : null;
+
+  const pill = $("#connPill");
+  if (state.connected) {
+    pill.textContent = "已连接 · 插件 v" + ((st.health && st.health.version) || "?");
+    pill.className = "pill online";
+  } else if (st && st.usb && st.usb.count > 0) {
+    pill.textContent = "发现设备 · 未连接";
+    pill.className = "pill warn";
+  } else {
+    pill.textContent = "未检测到设备";
+    pill.className = "pill offline";
+  }
+
+  $("#cardUsb").textContent = (st && st.usb && st.usb.count)
+    ? (st.usb.count + " 台 · " + shortUdid(st.usb.target))
+    : "未检测到";
+  const model = (st && st.device) ? (st.device.model || "") : "";
+  const ios = (st && st.device) ? (st.device.ios || "") : "";
+  $("#cardModel").textContent = (model || ios) ? ((model || "未知机型") + (ios ? " · iOS " + ios : "")) : "—";
+  const resolution = (st && st.device && st.device.resolution) ? st.device.resolution : "";
+  const screen = (st && st.device) ? st.device.screen : null;
+  $("#cardScreen").textContent = resolution
+    ? (resolution + (screen ? (" · " + screen.points_width + "×" + screen.points_height + " pt") : ""))
+    : "—";
+  if (state.connected && st.health) {
+    $("#cardService").textContent = "运行中 · pid " + st.health.process_id + " · v" + st.health.version;
+  } else {
+    $("#cardService").textContent = (st && st.error) ? st.error : "未连接";
+  }
+  const tunnel = st && st.tunnels ? st.tunnels.http : null;
+  $("#cardTunnel").textContent = tunnel && tunnel.open
+    ? ("18080 已转发（" + (tunnel.owned ? "控制台启动" : "外部 iproxy") + "）")
+    : "18080 未转发";
+
+  const badge = $("#recBadge");
+  if (state.recording) {
+    badge.textContent = "● 录制中";
+    badge.className = "rec-badge recording";
+    if (!state.startedAt) state.startedAt = Date.now();
+  } else if (state.sessionId) {
+    badge.textContent = "已停止 · 可导出";
+    badge.className = "rec-badge stopped";
+    state.startedAt = null;
+  } else {
+    badge.textContent = "空闲";
+    badge.className = "rec-badge idle";
+    state.startedAt = null;
+  }
+  $("#sessionLabel").textContent = state.sessionId || "—";
+  applyButtonStates();
+}
+
+/* ---------------- live rendering ---------------- */
+function renderLive(live) {
+  state.live = live;
+  state.actions = live.actions || [];
+  const counts = live.counts || { click: 0, swipe: 0, long_press: 0, pause: 0 };
+  $("#statTotal").textContent = live.total != null ? live.total : state.actions.length;
+  $("#statClick").textContent = counts.click || 0;
+  $("#statSwipe").textContent = counts.swipe || 0;
+  $("#statLong").textContent = counts.long_press || 0;
+  $("#statPause").textContent = counts.pause || 0;
+  $("#liveCount").textContent = live.total ? ("共 " + live.total + " 条事件" + (live.offset ? " · 显示最近 " + state.actions.length + " 条" : "")) : "";
+  renderEventTable(live);
+  drawTrail(live);
+}
+
+function resetLiveView() {
+  state.actions = [];
+  state.live = null;
+  $("#eventTbody").innerHTML = "";
+  $("#emptyEvents").style.display = "flex";
+  $("#liveCount").textContent = "";
+  $("#statTotal").textContent = "0";
+  $("#statClick").textContent = "0";
+  $("#statSwipe").textContent = "0";
+  $("#statLong").textContent = "0";
+  $("#statPause").textContent = "0";
+  drawTrail({ actions: [] });
+}
+
+function renderEventTable(live) {
+  const actions = live.actions || [];
+  const rows = [];
+  const minIndex = Math.max(0, actions.length - 200);
+  for (let i = actions.length - 1; i >= minIndex; i--) {
+    const a = actions[i];
+    const meta = TYPE_META[a.type] || { label: a.type || "?", color: "#94a3b8" };
+    let detail = "";
+    let dur = "";
+    if (a.type === "swipe" && a.start && a.end) {
+      detail = fmtXY(a.start) + " → " + fmtXY(a.end);
+      if (Array.isArray(a.path) && a.path.length) detail += " · " + a.path.length + " 点";
+      dur = Number(a.duration || 0).toFixed(2) + "s";
+    } else if (a.type === "long_press") {
+      detail = fmtXY({ x: a.x || 0, y: a.y || 0 });
+      dur = Number(a.duration || 0).toFixed(2) + "s";
+    } else if (a.type === "pause") {
+      detail = "无操作停顿";
+      dur = Number(a.duration || 0).toFixed(2) + "s";
+    } else {
+      detail = fmtXY({ x: a.x || 0, y: a.y || 0 });
+    }
+    const idx = (live.offset || 0) + i + 1;
+    rows.push(
+      "<tr>" +
+      "<td class='num'>" + idx + "</td>" +
+      "<td class='mono'>" + formatClock(a.timestamp) + "</td>" +
+      "<td><span class='tag' style='--tag:" + meta.color + "'>" + meta.label + "</span></td>" +
+      "<td title='" + esc(a.bundle_id || "") + "'>" + esc(bundleLabel(a.bundle_id || "")) + "</td>" +
+      "<td class='mono'>" + detail + "</td>" +
+      "<td class='mono'>" + (dur || "—") + "</td>" +
+      "</tr>"
+    );
+  }
+  $("#eventTbody").innerHTML = rows.join("");
+  $("#emptyEvents").style.display = rows.length ? "none" : "flex";
+}
+
+/* ---------------- canvas trajectory ---------------- */
+function roundRectPath(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function drawTrail(live) {
+  const canvas = $("#trailCanvas");
+  if (!canvas) return;
+  const wrap = canvas.parentElement;
+  const cssW = Math.max(180, wrap.clientWidth);
+  const cssH = 360;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  // 手机屏幕比例 375:812
+  const aspect = 375 / 812;
+  let ph = cssH - 18;
+  let pw = ph * aspect;
+  if (pw > cssW - 30) { pw = cssW - 30; ph = pw / aspect; }
+  const px = (cssW - pw) / 2;
+  const py = (cssH - ph) / 2;
+
+  ctx.save();
+  roundRectPath(ctx, px, py, pw, ph, 14);
+  ctx.fillStyle = "rgba(255,255,255,0.028)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(148,163,184,0.5)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.clip();
+
+  // 网格（0.25 步进）
+  ctx.strokeStyle = "rgba(148,163,184,0.13)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(px + pw * i / 4, py);
+    ctx.lineTo(px + pw * i / 4, py + ph);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(px, py + ph * i / 4);
+    ctx.lineTo(px + pw, py + ph * i / 4);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(148,163,184,0.28)";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(px + pw / 2, py);
+  ctx.lineTo(px + pw / 2, py + ph);
+  ctx.moveTo(px, py + ph / 2);
+  ctx.lineTo(px + pw, py + ph / 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const mapPoint = (p) => [px + clamp01(p && p.x) * pw, py + clamp01(p && p.y) * ph];
+  const actions = (live && live.actions) || [];
+  const startIdx = Math.max(0, actions.length - 400);
+
+  for (let i = startIdx; i < actions.length; i++) {
+    const a = actions[i];
+    if (!a || a.type === "pause") continue;
+    const isLast = i === actions.length - 1;
+    const meta = TYPE_META[a.type] || { color: "#94a3b8" };
+    const color = meta.color;
+    ctx.globalAlpha = isLast ? 1 : 0.55;
+
+    if (a.type === "swipe" && a.start && a.end) {
+      const rawPoints = (Array.isArray(a.path) && a.path.length >= 2) ? a.path : [a.start, a.end];
+      const pts = rawPoints.map(mapPoint);
+      const first = pts[0];
+      const last = pts[pts.length - 1];
+      const prev = pts.length >= 2 ? pts[pts.length - 2] : first;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = isLast ? 3.2 : 2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(first[0], first[1]);
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+      ctx.stroke();
+      const angle = Math.atan2(last[1] - prev[1], last[0] - prev[0]);
+      const hl = isLast ? 10 : 7;
+      ctx.beginPath();
+      ctx.moveTo(last[0], last[1]);
+      ctx.lineTo(last[0] - hl * Math.cos(angle - Math.PI / 7), last[1] - hl * Math.sin(angle - Math.PI / 7));
+      ctx.moveTo(last[0], last[1]);
+      ctx.lineTo(last[0] - hl * Math.cos(angle + Math.PI / 7), last[1] - hl * Math.sin(angle + Math.PI / 7));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(first[0], first[1], isLast ? 3.5 : 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (isLast) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(last[0], last[1], 8, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (a.type === "long_press") {
+      const [x, y] = mapPoint({ x: a.x, y: a.y });
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = isLast ? 2.6 : 2;
+      ctx.beginPath();
+      ctx.arc(x, y, isLast ? 11 : 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, isLast ? 5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const [x, y] = mapPoint({ x: a.x, y: a.y });
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, isLast ? 5.5 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      if (isLast) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(x, y, 9, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  if (!actions.length) {
+    ctx.fillStyle = "rgba(148,163,184,0.75)";
+    ctx.font = "12.5px 'Microsoft YaHei', 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("开始录制后在此显示触摸轨迹", cssW / 2, py + ph / 2);
+  }
+}
+
+/* ---------------- exports ---------------- */
+function showExportResult(exp) {
+  const box = $("#lastExport");
+  const s = exp.summary || { counts: { click: 0, swipe: 0, long_press: 0 }, total: 0 };
+  box.innerHTML =
+    "<div class='row'>" +
+      "<span class='file-name'>" + esc(exp.file) + "</span>" +
+      "<span class='badge " + (exp.schema_valid ? "ok" : "bad") + "'>" + (exp.schema_valid ? "Schema 校验通过" : "Schema 校验失败") + "</span>" +
+    "</div>" +
+    "<div class='hint mono' style='margin-top:4px;'>" + esc(exp.path) + " · " + fmtSize(exp.size) + " · 会话 " + esc(exp.session_id || "—") + "</div>" +
+    "<div class='hint' style='margin-top:2px;'>目标分辨率：" + esc((exp.target_screen && (exp.target_screen.label + " · " + exp.target_screen.pixels_width + "×" + exp.target_screen.pixels_height + " px")) || "—") +
+      (exp.capture_screen ? (" · 采集设备：" + esc(exp.capture_screen.pixels_width + "×" + exp.capture_screen.pixels_height + " px")) : "") + "</div>" +
+    "<div class='chips'>" +
+      "<span class='chip'>总计<b>" + s.total + "</b></span>" +
+      "<span class='chip'>点击<b>" + (s.counts.click || 0) + "</b></span>" +
+      "<span class='chip'>滑动<b>" + (s.counts.swipe || 0) + "</b></span>" +
+      "<span class='chip'>长按<b>" + (s.counts.long_press || 0) + "</b></span>" +
+      "<span class='chip'>停顿<b>" + (s.counts.pause || 0) + "</b></span>" +
+    "</div>" +
+    "<div class='row'>" +
+      "<a class='btn tiny primary' href='" + exp.download_url + "'>下载 JSON</a>" +
+      "<a class='btn tiny ghost' href='" + exp.view_url + "' target='_blank' rel='noopener'>在新标签查看</a>" +
+    "</div>";
+  box.classList.remove("hidden");
+}
+
+function showAscriptResult(exp) {
+  const box = $("#lastAscript");
+  const st = exp.stats || {};
+  const target = exp.target_screen || {};
+  const screen = exp.screen || st.screen || {};
+  box.innerHTML =
+    "<div class='row'>" +
+      "<span class='file-name'>" + esc(exp.file) + "</span>" +
+      "<span class='badge ok'>AScript 可运行</span>" +
+    "</div>" +
+    "<div class='hint mono' style='margin-top:4px;'>" + esc(exp.path) + " · " + fmtSize(exp.size) + " · 会话 " + esc(exp.session_id || "—") + "</div>" +
+    "<div class='hint' style='margin-top:2px;'>目标分辨率：" + esc((target.label || "—") + " · " + (screen.width || 0) + "×" + (screen.height || 0) + " px") +
+      " · click 按住 " + esc((st.params && st.params.click_ms) || "—") + "ms · move 步长 " + esc((st.params && st.params.move_step_ms) || "—") + "ms</div>" +
+    "<div class='chips'>" +
+      "<span class='chip'>命令<b>" + (st.commands || 0) + "</b></span>" +
+      "<span class='chip'>点击<b>" + (st.clicks || 0) + "</b></span>" +
+      "<span class='chip'>长按<b>" + (st.long_presses || 0) + "</b></span>" +
+      "<span class='chip'>滑动<b>" + (st.swipes || 0) + "</b></span>" +
+      "<span class='chip'>move<b>" + (st.moves || 0) + "</b></span>" +
+      "<span class='chip'>sleep<b>" + (st.sleeps || 0) + "</b></span>" +
+      "<span class='chip'>总时长<b>" + ((st.total_ms || 0) / 1000).toFixed(2) + "s</b></span>" +
+    "</div>" +
+    "<div class='row'>" +
+      "<a class='btn tiny primary' href='" + exp.download_url + "'>下载 .py</a>" +
+      "<a class='btn tiny ghost' href='" + exp.view_url + "' target='_blank' rel='noopener'>在新标签查看</a>" +
+    "</div>";
+  box.classList.remove("hidden");
+}
+
+async function refreshExports() {
+  try {
+    const res = await api("/api/exports");
+    state.exportsList = res.exports || [];
+    renderExports();
+  } catch (e) {
+    /* ignore transient errors */
+  }
+}
+
+function renderExports() {
+  const items = state.exportsList || [];
+  const rows = items.map((it) => {
+    const s = it.summary || null;
+    const evtText = it.kind === "ascript" ? "AScript 脚本（mouse_actions）" :
+      (s ? ("总 " + s.total + " · 点 " + (s.counts.click || 0) + " / 滑 " + (s.counts.swipe || 0) + " / 长 " + (s.counts.long_press || 0) + " / 停 " + (s.counts.pause || 0)) : (it.error || "—"));
+    const timeText = it.modified ? it.modified.replace("T", " ").slice(5, 19) : "—";
+    return "<tr>" +
+      "<td class='file-cell' title='" + esc(it.file) + "'>" + esc(it.file) + "</td>" +
+      "<td class='mono' style='font-size:11.5px;color:#9db4d4;' title='" + esc(it.session_id || "") + "'>" + esc(it.session_id ? String(it.session_id).slice(-14) : "—") + "</td>" +
+      "<td style='font-size:12px;'>" + evtText + "</td>" +
+      "<td class='mono'>" + fmtSize(it.size) + "</td>" +
+      "<td class='mono' style='font-size:11.5px;'>" + timeText + "</td>" +
+      "<td><span class='history-actions'>" +
+        "<a class='btn tiny primary' href='" + it.download_url + "'>下载</a>" +
+        "<a class='btn tiny ghost' href='" + it.view_url + "' target='_blank' rel='noopener'>查看</a>" +
+      "</span></td>" +
+    "</tr>";
+  });
+  $("#exportTbody").innerHTML = rows.join("");
+  $("#emptyExports").style.display = rows.length ? "none" : "flex";
+}
+
+/* ---------------- logs ---------------- */
+async function refreshLogs() {
+  try {
+    const res = await api("/api/logs");
+    renderLogs(res.logs || []);
+  } catch (e) { /* ignore */ }
+}
+
+function renderLogs(logs) {
+  const box = $("#logBox");
+  const slice = logs.slice(-150);
+  const sig = slice.length + ":" + (slice.length ? (slice[slice.length - 1].iso + slice[slice.length - 1].msg) : "");
+  if (sig === state.logsSig) return;
+  state.logsSig = sig;
+  box.innerHTML = slice.map((l) =>
+    "<span class='log-" + String(l.level || "info").toUpperCase() + "'>[" + esc(l.ts) + "] " + esc(String(l.level || "info").toUpperCase()) + "</span>  " + esc(l.msg)
+  ).join("\n");
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ---------------- polling ---------------- */
+async function poll() {
+  if (state.polling) return;
+  state.polling = true;
+  try {
+    const st = await api("/api/status");
+    if (!st.connected && state.connected && state.disconnectStreak < 2) {
+      // Tolerate brief probe misses (device busy exporting / tunnel hiccup):
+      // keep the current view and only report "disconnected" after 3 in a row.
+      state.disconnectStreak += 1;
+      const pill = $("#connPill");
+      pill.textContent = "连接波动 · 重试中（" + state.disconnectStreak + "/3）";
+      pill.className = "pill warn";
+      return;
+    }
+    const wasConnected = state.connected;
+    const wasRecording = state.recording;
+    renderStatus(st);
+    if (wasConnected && !state.connected) {
+      toast("与设备的连接已断开", "error");
+      resetLiveView();
+    }
+    if (state.connected && (state.recording || state.sessionId)) {
+      try {
+        const live = await api("/api/record/live?limit=2000");
+        renderLive(live);
+      } catch (e) {
+        if (e.status !== 404) { /* transient */ }
+      }
+    }
+    if (st && st.discarded && !st.recording && !wasRecording && !state.lastToastDiscard) {
+      state.lastToastDiscard = true;
+      const reasonMap = { device_sleep: "设备休眠", client_disconnected: "控制台连接断开" };
+      toast("本次录制已丢弃：" + (reasonMap[st.stop_reason] || st.stop_reason || "已丢弃"), "error");
+      resetLiveView();
+    }
+    if (st && st.recording) {
+      state.lastToastDiscard = false;
+    }
+    if (wasRecording && !state.recording) {
+      // 录制刚被停止（手动/空闲/最长/最大动作/断连/休眠）
+      const reason = st && st.stop_reason;
+      const reasonLabels = { idle_timeout: "空闲自动停止", max_duration: "最长录制自动停止", max_actions: "最大动作数自动停止" };
+      if (reasonLabels[reason]) {
+        toast(reasonLabels[reason] + "，正在自动归档到电脑…", "info");
+      } else if (reason === "device_sleep" || reason === "client_disconnected") {
+        const map = { device_sleep: "设备休眠", client_disconnected: "控制台连接断开" };
+        toast("本次录制已丢弃：" + map[reason], "error");
+        resetLiveView();
+      }
+      setTimeout(refreshExports, 1500);
+    }
+    await refreshLogs();
+  } catch (e) {
+    const pill = $("#connPill");
+    pill.textContent = "控制台服务不可用";
+    pill.className = "pill offline";
+  } finally {
+    state.polling = false;
+  }
+}
+
+/* ---------------- actions ---------------- */
+async function withActionBusy(fn) {
+  if (state.actionBusy) return;
+  state.actionBusy = true;
+  applyButtonStates();
+  try {
+    await fn();
+  } catch (e) {
+    toast(e.message || String(e), "error");
+  } finally {
+    state.actionBusy = false;
+    applyButtonStates();
+  }
+}
+
+$("#btnConnect").addEventListener("click", () => withActionBusy(async () => {
+  try {
+    const res = await api("/api/connect", { method: "POST", body: {} });
+    renderStatus(res.status);
+    toast("已连接设备", "success");
+    await refreshExports();
+  } catch (e) {
+    if (e.data && e.data.status) renderStatus(e.data.status);
+    throw e;
+  }
+  poll();
+}));
+
+$("#btnDisconnect").addEventListener("click", () => withActionBusy(async () => {
+  const res = await api("/api/disconnect", { method: "POST", body: {} });
+  renderStatus(res.status);
+  if (res.stopped && res.stopped.length) {
+    toast("已断开，停止 iproxy 端口 " + res.stopped.join(", "), "info");
+  } else {
+    toast("已断开（外部 iproxy 保持运行）", "info");
+  }
+  poll();
+}));
+
+$("#pauseToggle").addEventListener("change", () => applyButtonStates());
+
+$("#btnStart").addEventListener("click", () => withActionBusy(async () => {
+  const events = Array.from(document.querySelectorAll(".evt-toggle:checked")).map((el) => el.value);
+  if (!events.length) {
+    toast("请至少选择一种事件类型（点击 / 滑动 / 长按）", "error");
+    return;
+  }
+  const pauseEnabled = $("#pauseToggle").checked;
+  let pauseThreshold = 0;
+  let pauseMs = 0;
+  if (pauseEnabled) {
+    pauseMs = Number($("#pauseThreshold").value);
+    if (!isFinite(pauseMs) || pauseMs < 10 || pauseMs > 3600000) {
+      toast("停顿阈值需为 10–3600000 毫秒（50ms = 0.05 秒）", "error");
+      return;
+    }
+    pauseThreshold = Math.round(pauseMs) / 1000;
+  }
+  const idleSec = Number($("#idleTimeout") ? $("#idleTimeout").value : 30);
+  const maxDurationMin = Number($("#maxDurationMin") ? $("#maxDurationMin").value : 60);
+  const maxActions = Number($("#maxActions") ? $("#maxActions").value : 50000);
+  if (!isFinite(idleSec) || idleSec < 0 || idleSec > 3600 || (idleSec > 0 && idleSec < 1)) {
+    toast("空闲自动停止需为 0（关闭）或 1–3600 秒", "error");
+    return;
+  }
+  if (!isFinite(maxDurationMin) || maxDurationMin < 0 || maxDurationMin > 1440) {
+    toast("最长录制需为 0（关闭）或 1–1440 分钟", "error");
+    return;
+  }
+  if (!isFinite(maxActions) || maxActions < 0 || maxActions > 50000 || (maxActions > 0 && maxActions < 100)) {
+    toast("最大动作数需为 0（默认 50000）或 100–50000", "error");
+    return;
+  }
+  const res = await api("/api/record/start", { method: "POST", body: {
+    events, pause_threshold: pauseThreshold,
+    idle_timeout_s: Math.round(idleSec),
+    max_duration_s: Math.round(maxDurationMin * 60),
+    max_actions: Math.round(maxActions),
+  } });
+  state.startedAt = Date.now();
+  $("#timer").textContent = "00:00";
+  $("#lastExport").classList.add("hidden");
+  $("#lastAscript").classList.add("hidden");
+  resetLiveView();
+  toast("开始录制：" + res.session_id + (idleSec > 0 ? ("（空闲 " + idleSec + "s 自动停止）") : ""), "success");
+  await poll();
+}));
+
+$("#btnStop").addEventListener("click", () => withActionBusy(async () => {
+  const res = await api("/api/record/stop", { method: "POST", body: {} });
+  if (res.already_stopped) {
+    toast("当前没有进行中的录制（可能已自动停止）", "info");
+  } else {
+    toast("已停止录制，共 " + res.action_count + " 条事件", "success");
+  }
+  await poll();
+  refreshExports();
+}));
+
+$("#btnExport").addEventListener("click", () => withActionBusy(async () => {
+  const target = $("#targetScreen") ? $("#targetScreen").value : "auto";
+  const res = await api("/api/export", { method: "POST", body: { target } });
+  showExportResult(res.export);
+  if (res.export.schema_valid) {
+    toast("已导出 " + res.export.file, "success");
+  } else {
+    toast("已导出但 Schema 校验失败：" + res.export.file, "error");
+  }
+  await refreshExports();
+}));
+
+$("#btnExportAscript").addEventListener("click", () => withActionBusy(async () => {
+  const target = $("#targetScreen") ? $("#targetScreen").value : "auto";
+  const stepInput = $("#ascriptStep");
+  let moveStepMs = stepInput ? Number(stepInput.value) : 30;
+  if (!isFinite(moveStepMs) || moveStepMs < 10 || moveStepMs > 500) {
+    toast("move 步长需为 10–500 毫秒（默认 30）", "error");
+    return;
+  }
+  moveStepMs = Math.round(moveStepMs);
+  const res = await api("/api/export/ascript", { method: "POST", body: { target, move_step_ms: moveStepMs } });
+  showAscriptResult(res.export);
+  toast("已导出 AScript：" + res.export.file + "（move 步长 " + moveStepMs + "ms）", "success");
+  await refreshExports();
+}));
+
+$("#btnRefreshExports").addEventListener("click", () => refreshExports());
+
+$("#btnToggleLogs").addEventListener("click", () => {
+  const box = $("#logBox");
+  const collapsed = box.style.display === "none";
+  box.style.display = collapsed ? "block" : "none";
+  $("#btnToggleLogs").textContent = collapsed ? "折叠" : "展开";
+});
+
+window.addEventListener("resize", () => {
+  if (state.live) drawTrail(state.live);
+  else drawTrail({ actions: [] });
+});
+
+/* rec timer */
+setInterval(() => {
+  if (!state.recording) return;
+  let start = state.startedAt || Date.now();
+  if (state.actions && state.actions.length) {
+    const firstTs = Number(state.actions[0].timestamp) * 1000;
+    if (firstTs > 0) start = Math.min(start, firstTs) === start ? firstTs : start;
+  }
+  const sec = Math.max(0, (Date.now() - start) / 1000);
+  $("#timer").textContent = formatDuration(sec);
+}, 200);
+
+/* ---------------- init ---------------- */
+resetLiveView();
+refreshExports();
+poll();
+setInterval(poll, 1000);
+</script>
+</body>
+</html>

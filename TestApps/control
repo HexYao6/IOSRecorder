@@ -1,0 +1,9 @@
+Package: com.hexy.iosrecorder.testapps
+Name: IOSRecorder Test Apps
+Version: 1.0.2
+Architecture: iphoneos-arm64
+Description: Development-only UIKit touch test applications for IOSRecorder device verification.
+Maintainer: HexYao6
+Author: HexYao6
+Section: Development
+Depends: firmware (>= 15.0)

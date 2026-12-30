@@ -1,0 +1,160 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential fakeroot rsync curl perl zip git libxml2 libtinfo6 xz-utils
+
+      - name: Setup Theos, toolchain and SDK
+        run: |
+          set -euo pipefail
+          THEOS_DIR="$RUNNER_TEMP/theos"
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/theos/theos.git "$THEOS_DIR"
+          echo "THEOS=$THEOS_DIR" >> "$GITHUB_ENV"
+
+          mkdir -p "$THEOS_DIR/toolchain"
+          curl -fsSL -o "$RUNNER_TEMP/toolchain.tar.xz" "https://github.com/L1ghtmann/llvm-project/releases/download/test-210562a/iOSToolchain-x86_64.tar.xz"
+          tar -xJf "$RUNNER_TEMP/toolchain.tar.xz" -C "$THEOS_DIR/toolchain"
+          test -x "$THEOS_DIR/toolchain/linux/iphone/bin/clang"
+
+          mkdir -p "$THEOS_DIR/sdks"
+          curl -fsSL -o "$RUNNER_TEMP/sdk.tar.xz" "https://github.com/theos/sdks/releases/latest/download/iPhoneOS15.6.sdk.tar.xz"
+          tar -xJf "$RUNNER_TEMP/sdk.tar.xz" -C "$THEOS_DIR/sdks"
+          test -d "$THEOS_DIR/sdks/iPhoneOS15.6.sdk"
+
+          curl -fsSL -o "$RUNNER_TEMP/ldid" "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64"
+          chmod +x "$RUNNER_TEMP/ldid"
+          sudo mv "$RUNNER_TEMP/ldid" /usr/local/bin/ldid
+          ldid -v 2>&1 || true
+
+      - name: Validate schema, plists and scripts
+        run: |
+          set -euo pipefail
+          python3 -c "import json; json.load(open('schemas/recording.schema.json', encoding='utf-8')); print('schema ok')"
+          python3 - <<'PY'
+          import plistlib
+          for path in (
+              'TestApps/AppA/Resources/Info.plist',
+              'TestApps/AppB/Resources/Info.plist',
+              'TestApps/entitlements.plist',
+          ):
+              with open(path, 'rb') as fh:
+                  data = plistlib.load(fh)
+              assert isinstance(data, dict) and data, path
+              print('plist ok:', path)
+          with open('TestApps/AppA/Resources/Info.plist', 'rb') as fh:
+              assert plistlib.load(fh)['CFBundleIdentifier'] == 'com.hexy.recorder.testapp.a'
+          with open('TestApps/AppB/Resources/Info.plist', 'rb') as fh:
+              assert plistlib.load(fh)['CFBundleIdentifier'] == 'com.hexy.recorder.testapp.b'
+          filter_text = open('IOSRecorder.plist', encoding='utf-8').read()
+          assert 'com.hexy.recorder.testapp.a' in filter_text and 'com.hexy.recorder.testapp.b' in filter_text
+          PY
+          python3 -m py_compile scripts/validate_json.py scripts/test_http.py scripts/build_sileo_repo.py scripts/verify_release.py scripts/convert_to_ascript.py scripts/control_lease.py scripts/control_lease_keeper.py app/server.py \
+            tests/http_common.py tests/phase4_common.py tests/test_http_health.py tests/test_record_start.py tests/test_export.py \
+            tests/test_device_connection.py tests/test_installation.py tests/test_injection.py \
+            tests/test_click.py tests/test_swipe.py tests/test_long_press.py tests/test_cross_app.py \
+            tests/test_abnormal_exit.py tests/test_long_recording.py tests/test_long_swipe.py \
+            tests/test_http_suite.py tests/test_console_pause.py tests/test_ascript_convert.py tests/report_summary.py
+          python3 scripts/validate_json.py --self-test
+
+      - name: Build rootless DEB
+        run: |
+          set -o pipefail
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless 2>&1 | tee build.log
+
+      - name: Build device test apps
+        run: |
+          set -o pipefail
+          make -C TestApps package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless 2>&1 | tee testapps-build.log
+
+      - name: Collect artifacts
+        run: |
+          set -euo pipefail
+          VERSION="$(awk '/^Version:/ {print $2}' control | tr -d '\r')"
+          TEST_VERSION="$(awk '/^Version:/ {print $2}' TestApps/control | tr -d '\r')"
+          DEB="$(ls packages/*.deb | head -n 1)"
+          TEST_DEB="$(ls TestApps/packages/*.deb | head -n 1)"
+          test -n "$DEB"
+          test -n "$TEST_DEB"
+          mkdir -p dist
+          ARTIFACT="IOSRecorder_${VERSION}_iphoneos-arm64.deb"
+          TEST_ARTIFACT="IOSRecorderTestApps_${TEST_VERSION}_iphoneos-arm64.deb"
+          cp "$DEB" "dist/$ARTIFACT"
+          cp "$TEST_DEB" "dist/$TEST_ARTIFACT"
+          cp build.log dist/build.log
+          cp testapps-build.log dist/testapps-build.log
+
+          dpkg-deb -I "dist/$ARTIFACT" | tee dist/deb-info.txt
+          dpkg-deb -c "dist/$ARTIFACT" | tee dist/deb-contents.txt
+          dpkg-deb -f "dist/$ARTIFACT" Architecture | grep -qx 'iphoneos-arm64'
+          grep -q 'IOSRecorder.dylib' dist/deb-contents.txt
+          grep -q 'IOSRecorder.plist' dist/deb-contents.txt
+
+          dpkg-deb -I "dist/$TEST_ARTIFACT" | tee dist/testapps-deb-info.txt
+          dpkg-deb -c "dist/$TEST_ARTIFACT" | tee dist/testapps-deb-contents.txt
+          dpkg-deb -f "dist/$TEST_ARTIFACT" Architecture | grep -qx 'iphoneos-arm64'
+          dpkg-deb -f "dist/$TEST_ARTIFACT" Package | grep -qx 'com.hexy.iosrecorder.testapps'
+          grep -q 'var/jb/Applications/RecorderTestA.app/RecorderTestA' dist/testapps-deb-contents.txt
+          grep -q 'var/jb/Applications/RecorderTestA.app/Info.plist' dist/testapps-deb-contents.txt
+          grep -q 'var/jb/Applications/RecorderTestB.app/RecorderTestB' dist/testapps-deb-contents.txt
+          grep -q 'var/jb/Applications/RecorderTestB.app/Info.plist' dist/testapps-deb-contents.txt
+
+          (cd dist && sha256sum *.deb > SHA256SUMS)
+
+          python3 - "$VERSION" "$ARTIFACT" "$TEST_VERSION" "$TEST_ARTIFACT" <<'PY'
+          import datetime, hashlib, json, os, sys
+          version, artifact, test_version, test_artifact = sys.argv[1:5]
+
+          def digest(path):
+              with open(path, 'rb') as fh:
+                  return hashlib.sha256(fh.read()).hexdigest()
+
+          info = {
+              'project': 'IOSRecorder',
+              'version': version,
+              'commit': os.environ['GITHUB_SHA'],
+              'run_id': os.environ['GITHUB_RUN_ID'],
+              'architecture': 'iphoneos-arm64',
+              'artifact': artifact,
+              'artifact_sha256': digest(os.path.join('dist', artifact)),
+              'test_apps': {
+                  'package': 'com.hexy.iosrecorder.testapps',
+                  'version': test_version,
+                  'artifact': test_artifact,
+                  'artifact_sha256': digest(os.path.join('dist', test_artifact)),
+              },
+              'build_time': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+          }
+          with open('dist/build-info.json', 'w', encoding='utf-8') as fh:
+              json.dump(info, fh, indent=2)
+          print(json.dumps(info, indent=2))
+          PY
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: IOSRecorder-build-${{ github.run_id }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

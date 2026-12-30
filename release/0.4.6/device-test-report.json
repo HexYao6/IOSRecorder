@@ -1,0 +1,1688 @@
+{
+  "report": "IOSRecorder Phase 4 Device Test Report",
+  "phase": 4,
+  "generated_at": "2026-12-30T12:30:31+08:00",
+  "verdict": "PASS",
+  "device": {
+    "udid": "device-b0bc55ed",
+    "model": "iPhone10,3",
+    "ios_version": "15.5",
+    "ios_build": "19F77",
+    "arch": "iphoneos-arm64",
+    "jailbreak": "Dopamine rootless (/var/jb)"
+  },
+  "plugin": {
+    "package": "com.hexy.iosrecorder",
+    "version": "0.4.6",
+    "build_run_id": "52672834865",
+    "build_time": "2026-12-30T03:41:22Z",
+    "artifact": "IOSRecorder_0.4.6_iphoneos-arm64.deb",
+    "artifact_sha256": "2e427db766b1c4477aeb2c19424477412702eb47e57de36e94407fc1185c8a98",
+    "test_apps_package": "com.hexy.iosrecorder.testapps",
+    "test_apps_version": "1.0.2"
+  },
+  "summary": {
+    "tests_total": 15,
+    "tests_passed": 15,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "checks_total": 219,
+    "checks_passed": 219,
+    "checks_failed": 0,
+    "pending_tests": []
+  },
+  "tests": [
+    {
+      "id": "device_connection",
+      "name": "Device connection (USB, iproxy, SSH, HTTP)",
+      "status": "passed",
+      "started_at": "2026-12-30T11:42:37+08:00",
+      "finished_at": "2026-12-30T11:42:39+08:00",
+      "checks_total": 9,
+      "checks_passed": 9,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "SSH key and known_hosts present",
+          "ok": true,
+          "detail": "key=~\\.ssh\\iosrecorder_ed25519 known_hosts=~\\.ssh\\known_hosts"
+        },
+        {
+          "name": "USB device visible (idevice_id -l)",
+          "ok": true,
+          "detail": "device-b0bc55ed"
+        },
+        {
+          "name": "iproxy SSH port 127.0.0.1:2222 open",
+          "ok": true,
+          "detail": "open"
+        },
+        {
+          "name": "iproxy HTTP port 127.0.0.1:18080 open",
+          "ok": true,
+          "detail": "open"
+        },
+        {
+          "name": "SSH root login over iproxy",
+          "ok": true,
+          "detail": "uid=0(root) gid=0(wheel) groups=0(wheel)"
+        },
+        {
+          "name": "iOS version is 15.x",
+          "ok": true,
+          "detail": "ProductVersion=15.5 BuildVersion=19F77"
+        },
+        {
+          "name": "device model reported",
+          "ok": true,
+          "detail": "iPhone10,3"
+        },
+        {
+          "name": "rootless jailbreak layout (/var/jb + dpkg)",
+          "ok": true,
+          "detail": "ROOTLESS_OK"
+        },
+        {
+          "name": "HTTP /health returns 200 status ok",
+          "ok": true,
+          "detail": "status=200 body={'status': 'ok', 'service': 'IOSRecorder', 'port': 18080, 'process_id': 36468, 'bundle_id': 'com.apple.springboard', 'system_version': '15.5.0', 'recording': Fa"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [],
+      "screenshots": [],
+      "notes": [
+        "UDID visible: device-b0bc55ed"
+      ],
+      "extra": {}
+    },
+    {
+      "id": "installation",
+      "name": "DEB installation and test app registration",
+      "status": "passed",
+      "started_at": "2026-12-30T11:42:42+08:00",
+      "finished_at": "2026-12-30T11:42:47+08:00",
+      "checks_total": 18,
+      "checks_passed": 18,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "local build-info version matches repository control",
+          "ok": true,
+          "detail": "build=0.4.6 control=0.4.6"
+        },
+        {
+          "name": "dpkg: com.hexy.iosrecorder installed",
+          "ok": true,
+          "detail": "install ok installed"
+        },
+        {
+          "name": "dpkg: IOSRecorder version matches expected build",
+          "ok": true,
+          "detail": "installed=0.4.6 expected=0.4.6"
+        },
+        {
+          "name": "dpkg: architecture iphoneos-arm64",
+          "ok": true,
+          "detail": "iphoneos-arm64"
+        },
+        {
+          "name": "tweak dylib and plist present in rootless TweakInject path",
+          "ok": true,
+          "detail": "OK /var/jb/usr/lib/TweakInject/IOSRecorder.dylib 126784 | OK /var/jb/usr/lib/TweakInject/IOSRecorder.plist 287"
+        },
+        {
+          "name": "injection filter includes SpringBoard and both test apps",
+          "ok": true,
+          "detail": "{ Filter = { Bundles = ( \"com.apple.springboard\", \"com.apple.Preferences\", \"com.apple.mobilesafari\", \"com.apple.DemoApp\", \"com.apple.tips\", \"com.ownbook.notes\", \"com.opa334.TrollStore\", \"com.liguangming.Shadowrocket\", \"c"
+        },
+        {
+          "name": "dpkg: com.hexy.iosrecorder.testapps installed",
+          "ok": true,
+          "detail": "install ok installed 1.0.2"
+        },
+        {
+          "name": "dpkg: test apps version matches expected build",
+          "ok": true,
+          "detail": "installed=1.0.2 expected=1.0.2"
+        },
+        {
+          "name": "test app A bundle files present and executable",
+          "ok": true,
+          "detail": "OK"
+        },
+        {
+          "name": "test app A Info.plist parses",
+          "ok": true,
+          "detail": "14 keys"
+        },
+        {
+          "name": "test app A CFBundleIdentifier == com.hexy.recorder.testapp.a",
+          "ok": true,
+          "detail": "com.hexy.recorder.testapp.a"
+        },
+        {
+          "name": "test app A CFBundleExecutable == RecorderTestA",
+          "ok": true,
+          "detail": "RecorderTestA"
+        },
+        {
+          "name": "test app B bundle files present and executable",
+          "ok": true,
+          "detail": "OK"
+        },
+        {
+          "name": "test app B Info.plist parses",
+          "ok": true,
+          "detail": "14 keys"
+        },
+        {
+          "name": "test app B CFBundleIdentifier == com.hexy.recorder.testapp.b",
+          "ok": true,
+          "detail": "com.hexy.recorder.testapp.b"
+        },
+        {
+          "name": "test app B CFBundleExecutable == RecorderTestB",
+          "ok": true,
+          "detail": "RecorderTestB"
+        },
+        {
+          "name": "uicache lists test app A",
+          "ok": true,
+          "detail": "com.hexy.recorder.testapp.a : /private/preboot/848F6AE004DBC816C47096EB716A26BDC0E1DAE6F07AA501FA4D4A0F546504272808E642725C9C66DFC167DFA457C857/dopamine-EdmbSM/procursus/Applications/RecorderTestA.app | com.hexy.recorder.testapp.b : /private/preboot/848F6AE004DBC816C47096EB716A26BDC0E1DAE6F07AA501FA4D4A0F546504272808E642725C9C66DFC167DFA457C857/dopamine-EdmbSM/procursus/Applications/RecorderTestB.app"
+        },
+        {
+          "name": "uicache lists test app B",
+          "ok": true,
+          "detail": "com.hexy.recorder.testapp.a : /private/preboot/848F6AE004DBC816C47096EB716A26BDC0E1DAE6F07AA501FA4D4A0F546504272808E642725C9C66DFC167DFA457C857/dopamine-EdmbSM/procursus/Applications/RecorderTestA.app | com.hexy.recorder.testapp.b : /private/preboot/848F6AE004DBC816C47096EB716A26BDC0E1DAE6F07AA501FA4D4A0F546504272808E642725C9C66DFC167DFA457C857/dopamine-EdmbSM/procursus/Applications/RecorderTestB.app"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [],
+      "screenshots": [],
+      "notes": [],
+      "extra": {
+        "repo_version": "0.4.6",
+        "testapps_version": "1.0.2",
+        "build_info": {
+          "run_id": "52672834865",
+          "version": "0.4.6",
+          "artifact": "IOSRecorder_0.4.6_iphoneos-arm64.deb",
+          "artifact_sha256": "2e427db766b1c4477aeb2c19424477412702eb47e57de36e94407fc1185c8a98",
+          "test_apps_artifact": "IOSRecorderTestApps_1.0.2_iphoneos-arm64.deb",
+          "test_apps_version": "1.0.2",
+          "build_time": "2026-12-30T03:41:22Z",
+          "path": "artifacts/52672834865/IOSRecorder-build-52672834865/build-info.json"
+        },
+        "uicache_lines": [
+          "com.hexy.recorder.testapp.a : /private/preboot/848F6AE004DBC816C47096EB716A26BDC0E1DAE6F07AA501FA4D4A0F546504272808E642725C9C66DFC167DFA457C857/dopamine-EdmbSM/procursus/Applications/RecorderTestA.app",
+          "com.hexy.recorder.testapp.b : /private/preboot/848F6AE004DBC816C47096EB716A26BDC0E1DAE6F07AA501FA4D4A0F546504272808E642725C9C66DFC167DFA457C857/dopamine-EdmbSM/procursus/Applications/RecorderTestB.app"
+        ]
+      }
+    },
+    {
+      "id": "injection",
+      "name": "Tweak injection (SpringBoard + test apps)",
+      "status": "passed",
+      "started_at": "2026-12-30T11:42:51+08:00",
+      "finished_at": "2026-12-30T11:43:02+08:00",
+      "checks_total": 14,
+      "checks_passed": 14,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "installed plugin version known",
+          "ok": true,
+          "detail": "0.4.6"
+        },
+        {
+          "name": "HTTP /health served by SpringBoard",
+          "ok": true,
+          "detail": "{'status': 'ok', 'service': 'IOSRecorder', 'port': 18080, 'process_id': 36468, 'bundle_id': 'com.apple.springboard', 'system_version': '15.5.0', 'recording': False, 'session_id': '"
+        },
+        {
+          "name": "HTTP health version matches installed plugin",
+          "ok": true,
+          "detail": "health=0.4.6 installed=0.4.6"
+        },
+        {
+          "name": "last_init.json written by SpringBoard at current version",
+          "ok": true,
+          "detail": "{\n  \"process_id\" : 36468,\n  \"bundle_id\" : \"com.apple.springboard\",\n  \"timestamp\" : 1798602124.3703508,\n  \"version\" : \"0.4.6\",\n  \"stage\" : \"initialized\"\n}"
+        },
+        {
+          "name": "uiopen launches test app A",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "uiopen launches test app B",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "test app A wrote fresh init.log entry",
+          "ok": true,
+          "detail": "new_entries=2"
+        },
+        {
+          "name": "test app A init version matches installed plugin",
+          "ok": true,
+          "detail": "2026-12-30 03:42:54 +0000|stage=initialized|pid=36566|bundle=com.hexy.recorder.testapp.a|version=0.4.6"
+        },
+        {
+          "name": "test app B wrote fresh init.log entry",
+          "ok": true,
+          "detail": "new_entries=2"
+        },
+        {
+          "name": "test app B init version matches installed plugin",
+          "ok": true,
+          "detail": "2026-12-30 03:42:58 +0000|stage=initialized|pid=36570|bundle=com.hexy.recorder.testapp.b|version=0.4.6"
+        },
+        {
+          "name": "test app A installed touch capture swizzle (service.log)",
+          "ok": true,
+          "detail": "2026-12-30 03:42:54 +0000|touch capture installed bundle=com.hexy.recorder.testapp.a pid=36566"
+        },
+        {
+          "name": "test app B installed touch capture swizzle (service.log)",
+          "ok": true,
+          "detail": "2026-12-30 03:42:58 +0000|touch capture installed bundle=com.hexy.recorder.testapp.b pid=36570"
+        },
+        {
+          "name": "test app B process alive with pid from init.log",
+          "ok": true,
+          "detail": "pid=36570 ps=36566 /private/preboot/848F6AE004DBC816C47096EB716A26BDC0E1DAE6F07AA501FA4D4A0F546504272808E642725C9C66DFC167DFA457C857/dopamine-EdmbSM/procursus/Applications/RecorderTestA.app/RecorderTestA | 36570 /"
+        },
+        {
+          "name": "test app A process alive with pid from init.log",
+          "ok": true,
+          "detail": "pid=36566 ps=36566 /private/preboot/848F6AE004DBC816C47096EB716A26BDC0E1DAE6F07AA501FA4D4A0F546504272808E642725C9C66DFC167DFA457C857/dopamine-EdmbSM/procursus/Applications/RecorderTestA.app/RecorderTestA | 36570 /"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [],
+      "screenshots": [],
+      "notes": [
+        "init.log test app entries: 2; service.log swizzle entries: A=4 B=2"
+      ],
+      "extra": {
+        "version": "0.4.6",
+        "pid_a": 36566,
+        "pid_b": 36570,
+        "init_entries": {
+          "a": "2026-12-30 03:42:54 +0000|stage=initialized|pid=36566|bundle=com.hexy.recorder.testapp.a|version=0.4.6",
+          "b": "2026-12-30 03:42:58 +0000|stage=initialized|pid=36570|bundle=com.hexy.recorder.testapp.b|version=0.4.6"
+        }
+      }
+    },
+    {
+      "id": "http_health",
+      "name": "HTTP /health",
+      "status": "passed",
+      "started_at": "2026-12-30T11:43:05+08:00",
+      "finished_at": "2026-12-30T11:43:05+08:00",
+      "checks_total": 1,
+      "checks_passed": 1,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "test_http_health",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/http_health-http-output.txt"
+      ],
+      "screenshots": [],
+      "notes": [],
+      "extra": {
+        "script": "tests/test_http_health.py",
+        "returncode": 0
+      }
+    },
+    {
+      "id": "record_start",
+      "name": "HTTP /record/start lifecycle",
+      "status": "passed",
+      "started_at": "2026-12-30T11:43:08+08:00",
+      "finished_at": "2026-12-30T11:43:09+08:00",
+      "checks_total": 3,
+      "checks_passed": 3,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "test_record_start",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "test_record_start_validation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "test_record_start_control_and_guardrails",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/record_start-http-output.txt"
+      ],
+      "screenshots": [],
+      "notes": [],
+      "extra": {
+        "script": "tests/test_record_start.py",
+        "returncode": 0
+      }
+    },
+    {
+      "id": "export",
+      "name": "HTTP /record/export schema",
+      "status": "passed",
+      "started_at": "2026-12-30T11:43:12+08:00",
+      "finished_at": "2026-12-30T11:43:12+08:00",
+      "checks_total": 1,
+      "checks_passed": 1,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "test_export",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/export-http-output.txt"
+      ],
+      "screenshots": [],
+      "notes": [],
+      "extra": {
+        "script": "tests/test_export.py",
+        "returncode": 0
+      }
+    },
+    {
+      "id": "click",
+      "name": "Real touch: click on test app",
+      "status": "passed",
+      "started_at": "2026-12-30T11:44:55+08:00",
+      "finished_at": "2026-12-30T11:46:33+08:00",
+      "checks_total": 15,
+      "checks_passed": 15,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "POST /record/stop -> 200 stopped",
+          "ok": true,
+          "detail": "status=200 body={'session_id': 'session-20261229-224500-642-013', 'status': 'stopped', 'action_count': 3, 'stop_reason': 'manual_stop'}"
+        },
+        {
+          "name": "GET /record/export -> 200 JSON document",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "export session_id matches recording start",
+          "ok": true,
+          "detail": "export=session-20261229-224500-642-013 expected=session-20261229-224500-642-013"
+        },
+        {
+          "name": "export passes recording.schema.json",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "local UIKit log recorded exactly 3 tap clicks",
+          "ok": true,
+          "detail": "local_tap_clicks=3 new_local_entries=3"
+        },
+        {
+          "name": "export contains exactly 3 clicks from test app A (no duplicates)",
+          "ok": true,
+          "detail": "actions={'com.hexy.recorder.testapp.a/click': 3}"
+        },
+        {
+          "name": "exported clicks match real UIKit touches 1:1",
+          "ok": true,
+          "detail": "matched=3 unmatched_actions=0 unmatched_local=0"
+        },
+        {
+          "name": "coordinate error vs local UIKit <= 0.015",
+          "ok": true,
+          "detail": "max_dxy=0.00000"
+        },
+        {
+          "name": "timestamp error vs local UIKit <= 0.25s",
+          "ok": true,
+          "detail": "max_dt=0.0001s"
+        },
+        {
+          "name": "all click coordinates inside TAP zone",
+          "ok": true,
+          "detail": "zone=(0.0267, 0.2143, 0.9733, 0.4335) coords=[(0.5173, 0.3231), (0.5876, 0.305), (0.7778, 0.3062)]"
+        },
+        {
+          "name": "action timestamps ascending",
+          "ok": true,
+          "detail": "[1798602379.942, 1798602380.308, 1798602380.809]"
+        },
+        {
+          "name": "action timestamps inside recording window",
+          "ok": true,
+          "detail": "start_epoch=1798602300.503 now=1798602393.255 ts=[1798602379.942, 1798602380.308, 1798602380.809]"
+        },
+        {
+          "name": "event_id unique and non-empty",
+          "ok": true,
+          "detail": "['evt-36728-1-8765E3A9-91C6-41DC-B320-BE1A66916DD4', 'evt-36728-2-AE2E9D2A-583A-4264-8C46-67EE907486AB', 'evt-36728-3-3ECAF410-BC84-491E-B69F-2E1A180ECF6F']"
+        },
+        {
+          "name": "touch_id unique and non-empty",
+          "ok": true,
+          "detail": "['touch-36728-1', 'touch-36728-2', 'touch-36728-3']"
+        },
+        {
+          "name": "process_id matches test app A pid from local log",
+          "ok": true,
+          "detail": "local_pids=[36728] action_pids=[36728]"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/click-export.json"
+      ],
+      "screenshots": [],
+      "notes": [
+        "click-finish: idevicescreenshot unavailable (rc=4294967295, Could not start screenshotr service! Remember that you have to mount the Developer disk image on your device if you want to use the screenshotr service.)"
+      ],
+      "extra": {
+        "session_id": "session-20261229-224500-642-013",
+        "expected_count": 3,
+        "local_tap_clicks": 3,
+        "exported_actions": 3,
+        "max_dt": 8e-05,
+        "max_dxy": 0.0,
+        "action_summary": {
+          "com.hexy.recorder.testapp.a/click": 3
+        },
+        "zone_tap": [
+          0.0267,
+          0.2143,
+          0.9733,
+          0.4335
+        ]
+      }
+    },
+    {
+      "id": "swipe",
+      "name": "Real touch: swipe on test app",
+      "status": "passed",
+      "started_at": "2026-12-30T11:48:39+08:00",
+      "finished_at": "2026-12-30T11:50:54+08:00",
+      "checks_total": 28,
+      "checks_passed": 28,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "POST /record/stop -> 200 stopped",
+          "ok": true,
+          "detail": "status=200 body={'session_id': 'session-20261229-224844-327-014', 'status': 'stopped', 'action_count': 3, 'stop_reason': 'manual_stop'}"
+        },
+        {
+          "name": "GET /record/export -> 200 JSON document",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "export session_id matches recording start",
+          "ok": true,
+          "detail": "export=session-20261229-224844-327-014 expected=session-20261229-224844-327-014"
+        },
+        {
+          "name": "export passes recording.schema.json",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "local UIKit log recorded 3 swipes in SWIPE zone in expected directions",
+          "ok": true,
+          "detail": "local=3 directions=['right', 'left', 'up'] expected=['right', 'left', 'up'] vectors=[(0.543, -0.004), (-0.587, 0.057), (0.011, -0.148)]"
+        },
+        {
+          "name": "export contains exactly 3 swipes from test app A",
+          "ok": true,
+          "detail": "actions={'com.hexy.recorder.testapp.a/swipe': 3}"
+        },
+        {
+          "name": "exported swipe directions match expected order",
+          "ok": true,
+          "detail": "exported=['right', 'left', 'up'] expected=['right', 'left', 'up'] vectors=[(0.543, -0.004), (-0.587, 0.057), (0.011, -0.148)]"
+        },
+        {
+          "name": "exported swipes match real UIKit touches 1:1",
+          "ok": true,
+          "detail": "matched=3 unmatched_actions=0 unmatched_local=0"
+        },
+        {
+          "name": "start/end coordinate error vs local UIKit <= 0.015",
+          "ok": true,
+          "detail": "max_dxy=0.00000"
+        },
+        {
+          "name": "duration error vs local UIKit <= 0.10s",
+          "ok": true,
+          "detail": "max_ddur=0.0000s"
+        },
+        {
+          "name": "    timestamp error vs local UIKit <= 0.25s",
+          "ok": true,
+          "detail": "max_dt=0.0000s"
+        },
+        {
+          "name": "every exported swipe path contains intermediate points (>= 3 points)",
+          "ok": true,
+          "detail": "path_point_counts=[31, 49, 34]"
+        },
+        {
+          "name": "exported path starts at start and ends at end",
+          "ok": true,
+          "detail": "endpoints=[((0.2391, 0.553), (0.7822, 0.5489)), ((0.7707, 0.5255), (0.184, 0.5825)), ((0.5262, 0.6297), (0.5369, 0.4815))]"
+        },
+        {
+          "name": "all path points within normalized screen bounds",
+          "ok": true,
+          "detail": "out_of_range=0"
+        },
+        {
+          "name": "every exported swipe has path_t aligned with path (starts at 0, ends at duration, monotonic)",
+          "ok": true,
+          "detail": "lengths=[(31, 31), (49, 49), (34, 34)] first_last=[(0.0, 0.333), (0.0, 0.44), (0.0, 0.367)]"
+        },
+        {
+          "name": "local UIKit log recorded swipe paths",
+          "ok": true,
+          "detail": "local_path_point_counts=[17, 26, 17]"
+        },
+        {
+          "name": "exported trajectory stays on real finger path (max deviation from local polyline <= 0.03)",
+          "ok": true,
+          "detail": "max_dev=0.00618 per_swipe=[0.00618, 0.00062, 0.00265]"
+        },
+        {
+          "name": "real finger samples are explained by exported trajectory (local->export <= 0.03)",
+          "ok": true,
+          "detail": "max_dev=0.00006 per_swipe=[5e-05, 6e-05, 5e-05]"
+        },
+        {
+          "name": "swipe sampling density: median path_t gap <= 12ms (~>=83Hz) per swipe",
+          "ok": true,
+          "detail": "median_gaps_ms=[8.5, 8.6, 8.6] approx_hz=[117.4, 116.6, 116.4]"
+        },
+        {
+          "name": "all swipe start points inside SWIPE zone",
+          "ok": true,
+          "detail": "zone=(0.0267, 0.4458, 0.9733, 0.665) starts=[(0.2391, 0.553), (0.7707, 0.5255), (0.5262, 0.6297)]"
+        },
+        {
+          "name": "all swipe end points inside screen bounds",
+          "ok": true,
+          "detail": "[(0.7822, 0.5489), (0.184, 0.5825), (0.5369, 0.4815)]"
+        },
+        {
+          "name": "every swipe displacement >= 0.05 (classified as swipe)",
+          "ok": true,
+          "detail": "[0.5431, 0.5894, 0.1486]"
+        },
+        {
+          "name": "every swipe has positive duration",
+          "ok": true,
+          "detail": "[0.333, 0.44, 0.367]"
+        },
+        {
+          "name": "action timestamps ascending (event order preserved)",
+          "ok": true,
+          "detail": "[1798602640.994, 1798602641.971, 1798602643.195]"
+        },
+        {
+          "name": "action timestamps inside recording window",
+          "ok": true,
+          "detail": "start_epoch=1798602524.188 now=1798602654.017"
+        },
+        {
+          "name": "event_id unique and non-empty",
+          "ok": true,
+          "detail": "['evt-36864-1-A487E63A-A288-46A1-A325-C39ECC871A32', 'evt-36864-2-772C7303-8A94-4B8A-B699-A60330D9F227', 'evt-36864-3-6A5E2289-A169-4C52-BCB7-205FE3A61A52']"
+        },
+        {
+          "name": "touch_id unique and non-empty",
+          "ok": true,
+          "detail": "['touch-36864-1', 'touch-36864-2', 'touch-36864-3']"
+        },
+        {
+          "name": "process_id matches test app A pid from local log",
+          "ok": true,
+          "detail": "local_pids=[36864] action_pids=[36864]"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/swipe-export.json"
+      ],
+      "screenshots": [],
+      "notes": [
+        "swipe-finish: idevicescreenshot unavailable (rc=4294967295, Could not start screenshotr service! Remember that you have to mount the Developer disk image on your device if you want to use the screenshotr service.)"
+      ],
+      "extra": {
+        "session_id": "session-20261229-224844-327-014",
+        "expected_directions": [
+          "right",
+          "left",
+          "up"
+        ],
+        "local_directions": [
+          "right",
+          "left",
+          "up"
+        ],
+        "exported_directions": [
+          "right",
+          "left",
+          "up"
+        ],
+        "exported_displacements": [
+          0.5431,
+          0.5894,
+          0.1486
+        ],
+        "exported_durations": [
+          0.333,
+          0.44,
+          0.367
+        ],
+        "path_point_counts": [
+          31,
+          49,
+          34
+        ],
+        "local_path_point_counts": [
+          17,
+          26,
+          17
+        ],
+        "sampling_median_gap_ms": [
+          8.52,
+          8.58,
+          8.59
+        ],
+        "sampling_approx_hz": [
+          117.4,
+          116.6,
+          116.4
+        ],
+        "path_deviation_export_to_local": 0.00618,
+        "path_deviation_local_to_export": 6e-05,
+        "max_dt": 2e-05,
+        "max_dxy": 0.0,
+        "max_ddur": 4e-05,
+        "action_summary": {
+          "com.hexy.recorder.testapp.a/swipe": 3
+        }
+      }
+    },
+    {
+      "id": "long_swipe",
+      "name": "Real touch: long swipe >10s (>1024 path points, IPC 512KB buffer)",
+      "status": "passed",
+      "started_at": "2026-12-30T12:17:59+08:00",
+      "finished_at": "2026-12-30T12:20:20+08:00",
+      "checks_total": 16,
+      "checks_passed": 16,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "POST /record/stop -> 200 stopped (or session already stopped)",
+          "ok": true,
+          "detail": "status=409 body={'error': {'message': 'no active recording session', 'code': 'not_recording'}}"
+        },
+        {
+          "name": "GET /record/export -> 200 JSON document",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "export session_id matches recording start",
+          "ok": true,
+          "detail": "export=session-20261229-231800-766-016 expected=session-20261229-231800-766-016"
+        },
+        {
+          "name": "export passes recording.schema.json",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "no synthetic pause actions (pause_threshold was 0)",
+          "ok": true,
+          "detail": "pauses=0"
+        },
+        {
+          "name": "local UIKit log recorded a long swipe >= 10s in SWIPE zone",
+          "ok": true,
+          "detail": "local=1 max_dur=37.3923"
+        },
+        {
+          "name": "export contains the long swipe (duration >= 10s, test app A)",
+          "ok": true,
+          "detail": "swipes=1 max_dur=37.3923 bundle=com.hexy.recorder.testapp.a"
+        },
+        {
+          "name": "long swipe kept more than the old 1024-point cap and stays within 4096",
+          "ok": true,
+          "detail": "points=3318"
+        },
+        {
+          "name": "path_t aligned with path (same length, 0..duration, monotonic)",
+          "ok": true,
+          "detail": "path=3318 path_t=3318 first_last=(0, 37.392299)"
+        },
+        {
+          "name": "sampling density maintained through the long swipe (median gap <= 12ms)",
+          "ok": true,
+          "detail": "median_gap_ms=8.59 n=3317"
+        },
+        {
+          "name": "trajectory covers the whole gesture without truncation (moving gaps <= 2000ms; stationary holds allowed)",
+          "ok": true,
+          "detail": "max_moving_gap_ms=0.0 longest_stationary_hold_ms=2076.1 duration=37.4s"
+        },
+        {
+          "name": "path starts at start and ends at end",
+          "ok": true,
+          "detail": "first={'x': 0.204444, 'y': 0.615353} last={'x': 0.702222, 'y': 0.532841}"
+        },
+        {
+          "name": "long swipe matches real UIKit touch (timestamp <= 0.25s, duration <= 0.10s, coords <= 0.015)",
+          "ok": true,
+          "detail": "dt=0.0004 ddur=0.0000 dxy=0.00000"
+        },
+        {
+          "name": "trajectory stays on real finger path (export->local polyline <= 0.03)",
+          "ok": true,
+          "detail": "max_dev=0.02302 local_pts=311"
+        },
+        {
+          "name": "real finger samples are explained by exported trajectory (local->export <= 0.03)",
+          "ok": true,
+          "detail": "max_dev=0.00038"
+        },
+        {
+          "name": "no IPC rejections for test-app actions (SpringBoard duplicate drops ignored)",
+          "ok": true,
+          "detail": "non_springboard_rejects=+0 springboard_duplicates=+0 reply_rejected=+0 too_large=+0"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/long-swipe-export.json"
+      ],
+      "screenshots": [],
+      "notes": [
+        "long-swipe-finish: idevicescreenshot unavailable (rc=4294967295, Could not start screenshotr service! Remember that you have to mount the Developer disk image on your device if you want to use the screenshotr service.)"
+      ],
+      "extra": {
+        "session_id": "session-20261229-231800-766-016",
+        "long_swipe_duration": 37.3923,
+        "long_swipe_points": 3318,
+        "local_points": 311,
+        "median_gap_ms": 8.59,
+        "max_gap_ms": 2076.15,
+        "ipc_rejections_since_start": {
+          "ignored": 0,
+          "not_accepted": 0,
+          "springboard": 0,
+          "non_springboard": 0,
+          "reply_rejected": 0,
+          "too_large": 0
+        },
+        "max_moving_gap_ms": 0.0,
+        "longest_stationary_hold_ms": 2076.15,
+        "dev_export_to_local": 0.02302,
+        "dev_local_to_export": 0.00038,
+        "action_summary": {
+          "com.hexy.recorder.testapp.a/swipe": 1
+        }
+      }
+    },
+    {
+      "id": "long_press",
+      "name": "Real touch: long press on test app",
+      "status": "passed",
+      "started_at": "2026-12-30T12:20:27+08:00",
+      "finished_at": "2026-12-30T12:21:14+08:00",
+      "checks_total": 18,
+      "checks_passed": 18,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "POST /record/stop -> 200 stopped",
+          "ok": true,
+          "detail": "status=200 body={'session_id': 'session-20261229-232037-907-017', 'status': 'stopped', 'action_count': 2, 'stop_reason': 'manual_stop'}"
+        },
+        {
+          "name": "GET /record/export -> 200 JSON document",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "export session_id matches recording start",
+          "ok": true,
+          "detail": "export=session-20261229-232037-907-017 expected=session-20261229-232037-907-017"
+        },
+        {
+          "name": "export passes recording.schema.json",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "local UIKit log recorded 2 long presses in LONG PRESS zone",
+          "ok": true,
+          "detail": "local=2 durations=[1.747, 1.893] new_local_entries=2"
+        },
+        {
+          "name": "export contains exactly 2 long_press actions from test app A",
+          "ok": true,
+          "detail": "actions={'com.hexy.recorder.testapp.a/long_press': 2}"
+        },
+        {
+          "name": "each long press is not duplicated as click/swipe",
+          "ok": true,
+          "detail": "types=['long_press', 'long_press']"
+        },
+        {
+          "name": "exported long presses match real UIKit touches 1:1",
+          "ok": true,
+          "detail": "matched=2 unmatched_actions=0 unmatched_local=0"
+        },
+        {
+          "name": "position error vs local UIKit <= 0.015",
+          "ok": true,
+          "detail": "max_dxy=0.00000"
+        },
+        {
+          "name": "duration error vs local UIKit <= 0.10s",
+          "ok": true,
+          "detail": "max_ddur=0.0000s"
+        },
+        {
+          "name": "timestamp error vs local UIKit <= 0.25s",
+          "ok": true,
+          "detail": "max_dt=0.0000s"
+        },
+        {
+          "name": "all long press positions inside LONG PRESS zone",
+          "ok": true,
+          "detail": "zone=(0.0267, 0.6773, 0.9733, 0.8966) coords=[(0.7591, 0.7582), (0.4311, 0.7443)]"
+        },
+        {
+          "name": "every exported long press duration >= 0.5s",
+          "ok": true,
+          "detail": "[1.7467, 1.8927]"
+        },
+        {
+          "name": "action timestamps ascending",
+          "ok": true,
+          "detail": "[1798604458.352, 1798604461.269]"
+        },
+        {
+          "name": "action timestamps inside recording window",
+          "ok": true,
+          "detail": "start_epoch=1798604437.833 now=1798604474.012"
+        },
+        {
+          "name": "event_id unique and non-empty",
+          "ok": true,
+          "detail": "['evt-37687-1-F11E0D0A-E803-4E06-ABA1-050DEC605155', 'evt-37687-2-613AA76C-24FD-45BA-B69C-991D28D49B4F']"
+        },
+        {
+          "name": "touch_id unique and non-empty",
+          "ok": true,
+          "detail": "['touch-37687-1', 'touch-37687-2']"
+        },
+        {
+          "name": "process_id matches test app A pid from local log",
+          "ok": true,
+          "detail": "local_pids=[37687] action_pids=[37687]"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/long_press-export.json"
+      ],
+      "screenshots": [],
+      "notes": [
+        "long_press-finish: idevicescreenshot unavailable (rc=4294967295, Could not start screenshotr service! Remember that you have to mount the Developer disk image on your device if you want to use the screenshotr service.)"
+      ],
+      "extra": {
+        "session_id": "session-20261229-232037-907-017",
+        "expected_count": 2,
+        "exported_durations": [
+          1.7467,
+          1.8927
+        ],
+        "max_dt": 2e-05,
+        "max_dxy": 0.0,
+        "max_ddur": 3e-05,
+        "action_summary": {
+          "com.hexy.recorder.testapp.a/long_press": 2
+        }
+      }
+    },
+    {
+      "id": "cross_app",
+      "name": "Real touch: cross-app aggregation (Test A + Test B)",
+      "status": "passed",
+      "started_at": "2026-12-30T12:21:21+08:00",
+      "finished_at": "2026-12-30T12:23:28+08:00",
+      "checks_total": 18,
+      "checks_passed": 18,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "POST /record/stop -> 200 stopped",
+          "ok": true,
+          "detail": "status=200 body={'session_id': 'session-20261229-232135-092-018', 'status': 'stopped', 'action_count': 2, 'stop_reason': 'manual_stop'}"
+        },
+        {
+          "name": "GET /record/export -> 200 JSON document",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "export session_id matches recording start",
+          "ok": true,
+          "detail": "export=session-20261229-232135-092-018 expected=session-20261229-232135-092-018"
+        },
+        {
+          "name": "export passes recording.schema.json",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "local UIKit log recorded clicks in both apps",
+          "ok": true,
+          "detail": "local_a=1 (expected 1) local_b=1 (expected 1)"
+        },
+        {
+          "name": "export aggregates exactly 2 clicks from both apps (no SpringBoard duplicates)",
+          "ok": true,
+          "detail": "actions={'com.hexy.recorder.testapp.a/click': 1, 'com.hexy.recorder.testapp.b/click': 1}"
+        },
+        {
+          "name": "export contains expected click count per app",
+          "ok": true,
+          "detail": "a=1 b=1"
+        },
+        {
+          "name": "exported clicks match real UIKit touches 1:1 across both apps",
+          "ok": true,
+          "detail": "matched=2 unmatched_actions=0 unmatched_local=0"
+        },
+        {
+          "name": "coordinate error vs local UIKit <= 0.015",
+          "ok": true,
+          "detail": "max_dxy=0.00000"
+        },
+        {
+          "name": "timestamp error vs local UIKit <= 0.25s (unified epoch across processes)",
+          "ok": true,
+          "detail": "max_dt=0.0000s"
+        },
+        {
+          "name": "process_id of app A events matches app A pid",
+          "ok": true,
+          "detail": "local=[37733] action=[37733]"
+        },
+        {
+          "name": "process_id of app B events matches app B pid",
+          "ok": true,
+          "detail": "local=[37759] action=[37759]"
+        },
+        {
+          "name": "process ids of the two apps are distinct",
+          "ok": true,
+          "detail": "a=[37733] b=[37759]"
+        },
+        {
+          "name": "event_id unique and non-empty across apps",
+          "ok": true,
+          "detail": "['evt-37733-1-2CCEA483-9B03-4D0D-A1DD-AF75A6414419', 'evt-37759-1-6B8233E3-4B12-4A11-B52C-50A81DBEF8B5']"
+        },
+        {
+          "name": "touch_id unique and non-empty across apps",
+          "ok": true,
+          "detail": "['touch-37733-1', 'touch-37759-1']"
+        },
+        {
+          "name": "all cross-app click coordinates inside TAP zone",
+          "ok": true,
+          "detail": "zone=(0.0267, 0.2143, 0.9733, 0.4335) coords=[(0.6667, 0.2886), (0.8213, 0.282)]"
+        },
+        {
+          "name": "action timestamps ascending (app A events before app B events)",
+          "ok": true,
+          "detail": "[1798604523.692, 1798604597.936]"
+        },
+        {
+          "name": "action timestamps inside recording window",
+          "ok": true,
+          "detail": "start_epoch=1798604495.019 now=1798604608.187"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/cross-app-export.json"
+      ],
+      "screenshots": [],
+      "notes": [
+        "cross_app-finish: idevicescreenshot unavailable (rc=4294967295, Could not start screenshotr service! Remember that you have to mount the Developer disk image on your device if you want to use the screenshotr service.)"
+      ],
+      "extra": {
+        "session_id": "session-20261229-232135-092-018",
+        "local_counts": {
+          "a": 1,
+          "b": 1
+        },
+        "exported_counts": {
+          "a": 1,
+          "b": 1
+        },
+        "pids": {
+          "local_a": [
+            37733
+          ],
+          "local_b": [
+            37759
+          ],
+          "action_a": [
+            37733
+          ],
+          "action_b": [
+            37759
+          ]
+        },
+        "max_dt": 2e-05,
+        "max_dxy": 0.0,
+        "action_summary": {
+          "com.hexy.recorder.testapp.a/click": 1,
+          "com.hexy.recorder.testapp.b/click": 1
+        }
+      }
+    },
+    {
+      "id": "abnormal_exit",
+      "name": "Abnormal exit: test app killed during recording",
+      "status": "passed",
+      "started_at": "2026-12-30T12:23:35+08:00",
+      "finished_at": "2026-12-30T12:25:43+08:00",
+      "checks_total": 18,
+      "checks_passed": 18,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "POST /record/stop -> 200 stopped",
+          "ok": true,
+          "detail": "status=200 body={'session_id': 'session-20261229-232349-681-019', 'status': 'stopped', 'action_count': 2, 'stop_reason': 'manual_stop'}"
+        },
+        {
+          "name": "GET /record/export -> 200 JSON document",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "export session_id matches recording start",
+          "ok": true,
+          "detail": "export=session-20261229-232349-681-019 expected=session-20261229-232349-681-019"
+        },
+        {
+          "name": "export passes recording.schema.json",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "app process was killed (-9) mid-recording",
+          "ok": true,
+          "detail": "old_pid=37807"
+        },
+        {
+          "name": "recording stayed active after app kill",
+          "ok": true,
+          "detail": "HTTP status check during relaunch"
+        },
+        {
+          "name": "relaunched app was re-injected with new pid",
+          "ok": true,
+          "detail": "old_pid=37807 new_pid=37848 init=2026-12-30 04:24:18 +0000|stage=initialized|pid=37848|bundle=com.hexy.recorder.testapp.a|version=0.4.6"
+        },
+        {
+          "name": "recording still active after relaunch",
+          "ok": true,
+          "detail": "HTTP status check before second tap"
+        },
+        {
+          "name": "local UIKit log recorded 2 clicks from 2 distinct pids",
+          "ok": true,
+          "detail": "local=2 pids=[37807, 37848] expected={37807,37848}"
+        },
+        {
+          "name": "export contains exactly 2 clicks from test app A",
+          "ok": true,
+          "detail": "actions={'com.hexy.recorder.testapp.a/click': 2}"
+        },
+        {
+          "name": "export process ids are the two app pids (old + new)",
+          "ok": true,
+          "detail": "action_pids=[37807, 37848] expected=[37807, 37848]"
+        },
+        {
+          "name": "exported clicks match real UIKit touches 1:1 across restart",
+          "ok": true,
+          "detail": "matched=2 unmatched_actions=0 unmatched_local=0"
+        },
+        {
+          "name": "coordinate error vs local UIKit <= 0.015",
+          "ok": true,
+          "detail": "max_dxy=0.00000"
+        },
+        {
+          "name": "timestamp error vs local UIKit <= 0.25s",
+          "ok": true,
+          "detail": "max_dt=0.0000s"
+        },
+        {
+          "name": "first click before kill, second click after relaunch",
+          "ok": true,
+          "detail": "t0=1798604643.250 kill=1798604653.836 t1=1798604732.108"
+        },
+        {
+          "name": "action timestamps inside recording window",
+          "ok": true,
+          "detail": "start=1798604629.608 stop=1798604742.437"
+        },
+        {
+          "name": "all click coordinates inside TAP zone",
+          "ok": true,
+          "detail": "[(0.3084, 0.2972), (0.7964, 0.2713)]"
+        },
+        {
+          "name": "event_id unique and non-empty",
+          "ok": true,
+          "detail": "['evt-37807-1-81388959-DCA3-40C7-B3F1-84ED6B299100', 'evt-37848-1-43E8CBC7-3C89-4C2D-86EB-E71B3605BB84']"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/abnormal-exit-export.json",
+        "logs/tests/abnormal-exit-init.log"
+      ],
+      "screenshots": [],
+      "notes": [],
+      "extra": {
+        "session_id": "session-20261229-232349-681-019",
+        "old_pid": 37807,
+        "new_pid": 37848,
+        "action_summary": {
+          "com.hexy.recorder.testapp.a/click": 2
+        },
+        "max_dt": 2e-05,
+        "max_dxy": 0.0
+      }
+    },
+    {
+      "id": "long_recording",
+      "name": "Long recording session stability",
+      "status": "passed",
+      "started_at": "2026-12-30T12:25:50+08:00",
+      "finished_at": "2026-12-30T12:28:08+08:00",
+      "checks_total": 17,
+      "checks_passed": 17,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "GET /record/status while recording reports active session and matching action_count",
+          "ok": true,
+          "detail": "status={'max_actions': 50000, 'stop_reason': None, 'max_duration_s': 0, 'action_count': 195, 'has_first_action': True, 'idle_timeout_s': 0, 'scope': 'all', 'discarded': False, 'active_touches': 0, 'session_id': 'session-2026122"
+        },
+        {
+          "name": "POST /record/stop -> 200 stopped",
+          "ok": true,
+          "detail": "status=200 body={'session_id': 'session-20261229-232605-332-020', 'status': 'stopped', 'action_count': 195, 'stop_reason': 'manual_stop'}"
+        },
+        {
+          "name": "GET /record/export -> 200 JSON document",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "recording lasted at least 120s",
+          "ok": true,
+          "detail": "observed=121.8s"
+        },
+        {
+          "name": "local UIKit log recorded at least 12 clicks during the session",
+          "ok": true,
+          "detail": "local=195 new_local_entries=195"
+        },
+        {
+          "name": "export session_id matches recording start",
+          "ok": true,
+          "detail": "export=session-20261229-232605-332-020 expected=session-20261229-232605-332-020"
+        },
+        {
+          "name": "export passes recording.schema.json",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "export contains every local click from test app A and nothing else",
+          "ok": true,
+          "detail": "actions=195 local=195 summary={'com.hexy.recorder.testapp.a/click': 195}"
+        },
+        {
+          "name": "exported clicks match real UIKit touches 1:1",
+          "ok": true,
+          "detail": "matched=195 unmatched_actions=0 unmatched_local=0"
+        },
+        {
+          "name": "coordinate error vs local UIKit <= 0.015",
+          "ok": true,
+          "detail": "max_dxy=0.00000"
+        },
+        {
+          "name": "timestamp error vs local UIKit <= 0.25s",
+          "ok": true,
+          "detail": "max_dt=0.0000s"
+        },
+        {
+          "name": "all click coordinates inside TAP zone",
+          "ok": true,
+          "detail": "out_of_zone=0"
+        },
+        {
+          "name": "action timestamps ascending",
+          "ok": true,
+          "detail": "first=1798604786.041 last=1798604845.055 count=195"
+        },
+        {
+          "name": "action timestamps inside recording window",
+          "ok": true,
+          "detail": "start=1798604765.171 stop=1798604886.999"
+        },
+        {
+          "name": "event_id and touch_id unique and non-empty",
+          "ok": true,
+          "detail": "events=195 unique_events=195 unique_touches=195"
+        },
+        {
+          "name": "process_id matches test app A pid from local log",
+          "ok": true,
+          "detail": "local_pids=[37909] action_pids=[37909]"
+        },
+        {
+          "name": "no IPC rejections for the test app in service.log during the session",
+          "ok": true,
+          "detail": "testapp_rejections before=0 after=0 (SpringBoard duplicate drops: 0 -> 0)"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/long-recording-export.json"
+      ],
+      "screenshots": [],
+      "notes": [],
+      "extra": {
+        "session_id": "session-20261229-232605-332-020",
+        "requested_duration": 120,
+        "observed_duration": 121.8,
+        "min_events": 12,
+        "exported_actions": 195,
+        "local_events": 195,
+        "max_dt": 2e-05,
+        "max_dxy": 0.0,
+        "ipc_rejections_testapp": {
+          "before": 0,
+          "after": 0
+        },
+        "springboard_duplicate_drops": {
+          "before": 0,
+          "after": 0,
+          "note": "expected dedup drops of SpringBoard copies of app touches"
+        }
+      }
+    },
+    {
+      "id": "http_automation",
+      "name": "Full HTTP automation suite (scripts/test_http.py)",
+      "status": "passed",
+      "started_at": "2026-12-30T11:43:15+08:00",
+      "finished_at": "2026-12-30T11:43:16+08:00",
+      "checks_total": 23,
+      "checks_passed": 23,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "health returns 200",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "health status ok",
+          "ok": true,
+          "detail": "{'status': 'ok', 'service': 'IOSRecorder', 'port': 18080, 'process_id': 36468, 'bundle_id': 'com.apple.springboard', 'system_version': '15.5.0', 'recording': False, 'session_id': 'session-20261229-224"
+        },
+        {
+          "name": "health service name",
+          "ok": true,
+          "detail": "{'status': 'ok', 'service': 'IOSRecorder', 'port': 18080, 'process_id': 36468, 'bundle_id': 'com.apple.springboard', 'system_version': '15.5.0', 'recording': False, 'session_id': 'session-20261229-224"
+        },
+        {
+          "name": "health reports version",
+          "ok": true,
+          "detail": "{'status': 'ok', 'service': 'IOSRecorder', 'port': 18080, 'process_id': 36468, 'bundle_id': 'com.apple.springboard', 'system_version': '15.5.0', 'recording': False, 'session_id': 'session-20261229-224"
+        },
+        {
+          "name": "health reports bundle_id",
+          "ok": true,
+          "detail": "{'status': 'ok', 'service': 'IOSRecorder', 'port': 18080, 'process_id': 36468, 'bundle_id': 'com.apple.springboard', 'system_version': '15.5.0', 'recording': False, 'session_id': 'session-20261229-224"
+        },
+        {
+          "name": "status returns 200",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "status has recording bool",
+          "ok": true,
+          "detail": "{'max_actions': 50000, 'stop_reason': 'manual_stop', 'max_duration_s': 0, 'action_count': 0, 'has_first_action': False, 'idle_timeout_s': 0, 'scope': 'all', 'discarded': False, 'active_touches': 0, 's"
+        },
+        {
+          "name": "start without body -> 400 invalid_json",
+          "ok": true,
+          "detail": "status=400 body={\"error\": {\"message\": \"request body must be a JSON object\", \"code\": \"invalid_json\"}}"
+        },
+        {
+          "name": "start with malformed json -> 400 invalid_json",
+          "ok": true,
+          "detail": "status=400 body={\"error\": {\"message\": \"request body must be a JSON object\", \"code\": \"invalid_json\"}}"
+        },
+        {
+          "name": "start with invalid scope -> 400 invalid_scope",
+          "ok": true,
+          "detail": "status=400 body={\"error\": {\"message\": \"scope must be \\\"all\\\"\", \"code\": \"invalid_scope\"}}"
+        },
+        {
+          "name": "start without events -> 400 invalid_events",
+          "ok": true,
+          "detail": "status=400 body={\"error\": {\"message\": \"events must be a non-empty array\", \"code\": \"invalid_events\"}}"
+        },
+        {
+          "name": "start with unsupported event -> 400 invalid_events",
+          "ok": true,
+          "detail": "status=400 body={\"error\": {\"message\": \"events may only contain click, swipe and long_press\", \"code\": \"invalid_events\"}}"
+        },
+        {
+          "name": "start valid session -> 200 recording",
+          "ok": true,
+          "detail": "status=200 body={'status': 'recording', 'events': ['click', 'swipe', 'long_press'], 'pause_threshold': 0, 'max_actions': 50000, 'scope': 'all', 'session_id': 'session-20261229-224316-345-011', 'idle_timeout_s': 0, 'm"
+        },
+        {
+          "name": "start duplicate session -> 409 already_recording",
+          "ok": true,
+          "detail": "status=409 body={\"error\": {\"message\": \"a recording session is already active\", \"code\": \"already_recording\"}}"
+        },
+        {
+          "name": "status while recording",
+          "ok": true,
+          "detail": "status=200 body={'max_actions': 50000, 'stop_reason': None, 'max_duration_s': 0, 'action_count': 0, 'has_first_action': False, 'idle_timeout_s': 0, 'scope': 'all', 'discarded': False, 'active_touches': 0, 'session_id"
+        },
+        {
+          "name": "export while recording returns schema-valid document",
+          "ok": true,
+          "detail": "status=200 body={'actions': [], 'screen': {'points_height': 812, 'points_width': 375, 'pixels_width': 1125, 'pixels_height': 2436, 'scale': 3}, 'session_id': 'session-20261229-224316-345-011'} schema=[]"
+        },
+        {
+          "name": "phase 2 export has no simulated actions",
+          "ok": true,
+          "detail": "{'actions': [], 'screen': {'points_height': 812, 'points_width': 375, 'pixels_width': 1125, 'pixels_height': 2436, 'scale': 3}, 'session_id': 'session-20261229-224316-345-011'}"
+        },
+        {
+          "name": "stop active session -> 200 stopped",
+          "ok": true,
+          "detail": "status=200 body={'session_id': 'session-20261229-224316-345-011', 'status': 'stopped', 'action_count': 0, 'stop_reason': 'manual_stop'}"
+        },
+        {
+          "name": "stop without active session -> 409 not_recording",
+          "ok": true,
+          "detail": "status=409 body={\"error\": {\"message\": \"no active recording session\", \"code\": \"not_recording\"}}"
+        },
+        {
+          "name": "export after stop keeps session",
+          "ok": true,
+          "detail": "status=200 body={'actions': [], 'screen': {'points_height': 812, 'points_width': 375, 'pixels_width': 1125, 'pixels_height': 2436, 'scale': 3}, 'session_id': 'session-20261229-224316-345-011'}"
+        },
+        {
+          "name": "unknown endpoint -> 404 not_found",
+          "ok": true,
+          "detail": "status=404 body={\"error\": {\"message\": \"unknown endpoint\", \"code\": \"not_found\"}}"
+        },
+        {
+          "name": "wrong method GET /record/start -> 405",
+          "ok": true,
+          "detail": "status=405 body={\"error\": {\"message\": \"use POST /record/start\", \"code\": \"method_not_allowed\"}}"
+        },
+        {
+          "name": "wrong method POST /record/status -> 405",
+          "ok": true,
+          "detail": "status=405 body={\"error\": {\"message\": \"use GET /record/status\", \"code\": \"method_not_allowed\"}}"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/http_automation-output.txt",
+        "reports/http-test-report.txt"
+      ],
+      "screenshots": [],
+      "notes": [],
+      "extra": {
+        "script": "scripts/test_http.py",
+        "returncode": 0
+      }
+    },
+    {
+      "id": "console_pause",
+      "name": "console_pause",
+      "status": "passed",
+      "started_at": "2026-12-30T12:29:24+08:00",
+      "finished_at": "2026-12-30T12:30:28+08:00",
+      "checks_total": 20,
+      "checks_passed": 20,
+      "checks_failed": 0,
+      "checks": [
+        {
+          "name": "live snapshot while recording returns ok",
+          "ok": true,
+          "detail": "{'actions': [{'bundle_id': 'com.hexy.recorder.testapp.a', 'duration': 0.048511, 'event_id': 'evt-38028-1-CA50E147-4364-479A-BB7B-137BBAFEEA50', 'process_id': 38"
+        },
+        {
+          "name": "console stop -> ok",
+          "ok": true,
+          "detail": "{'action_count': 4, 'ok': True, 'session_id': 'session-20261229-232933-942-021', 'stop_reason': 'manual_stop'}"
+        },
+        {
+          "name": "console export (target=auto) -> ok",
+          "ok": true,
+          "detail": "{'export': {'capture_screen': {'pixels_height': 2436, 'pixels_width': 1125, 'points_height': 812, 'points_width': 375, 'scale': 3}, 'download_url': '/api/exports/IOSRecorder_session-20261229-232933-94"
+        },
+        {
+          "name": "export session_id matches recording start",
+          "ok": true,
+          "detail": "export=session-20261229-232933-942-021 expected=session-20261229-232933-942-021"
+        },
+        {
+          "name": "export passes recording.schema.json",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "export only contains click / pause actions in this test",
+          "ok": true,
+          "detail": "['click', 'pause', 'click', 'click']"
+        },
+        {
+          "name": "first and last actions are real clicks (no leading/trailing pause)",
+          "ok": true,
+          "detail": "['click', 'pause', 'click']...['pause', 'click', 'click']"
+        },
+        {
+          "name": "every gap >= threshold has a pause; pauses: duration == gap, timestamp == prev end, event_id=pause-<prev>, after_event_id/bundle linked",
+          "ok": true,
+          "detail": "[{'after': 'evt-38028-1-CA50E147-4364-479A-BB7B-137BBAFEEA50', 'duration': 6.0127, 'gap': 6.0127, 'event_id': 'pause-evt-38028-1-CA50E147-4364-479A-BB7B-137BBAFEEA50'}]"
+        },
+        {
+          "name": "at least one long pause captured (>= 3s)",
+          "ok": true,
+          "detail": "max_pause=6.013s pauses=1"
+        },
+        {
+          "name": "at least one click pair below threshold produced no pause",
+          "ok": true,
+          "detail": "quick_pairs=1 threshold=1.00"
+        },
+        {
+          "name": "every real UIKit tap is exported exactly once (no duplicates, none lost)",
+          "ok": true,
+          "detail": "local_taps=3 exported_clicks=3"
+        },
+        {
+          "name": "click timestamps match the local UIKit touch log (<= 0.25s)",
+          "ok": true,
+          "detail": "local=[1798604998.189, 1798605004.25, 1798605004.917] exported=[1798604998.189, 1798605004.25, 1798605004.917]"
+        },
+        {
+          "name": "event_id unique and non-empty across clicks and pauses",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "export carries capture screen metadata (1125x2436 @3x / 375x812 pt)",
+          "ok": true,
+          "detail": "{'points_width': 375, 'points_height': 812, 'pixels_width': 1125, 'pixels_height': 2436, 'scale': 3}"
+        },
+        {
+          "name": "target_screen auto resolved to the connected device",
+          "ok": true,
+          "detail": "{'id': 'device-1125x2436', 'label': '当前连接手机', 'pixels_width': 1125, 'pixels_height': 2436, 'points_width': 375, 'points_height': 812, 'scale': 3, 'source': 'device'}"
+        },
+        {
+          "name": "click actions carry x_px / y_px converted for 1125x2436",
+          "ok": true,
+          "detail": "[(834.0, 834.0, 817.0, 817.0), (883.0, 883.0, 689.0, 689.0), (780.0, 780.0, 712.0, 712.0)]"
+        },
+        {
+          "name": "pause actions carry no pixel coordinates",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "console export (target=iphone-xr) -> ok",
+          "ok": true,
+          "detail": "{'export': {'capture_screen': {'pixels_height': 2436, 'pixels_width': 1125, 'points_height': 812, 'points_width': 375, 'scale': 3}, 'download_url': '/api/export"
+        },
+        {
+          "name": "iPhone XR preset: target_screen 828x1792 and x_px/y_px scaled accordingly",
+          "ok": true,
+          "detail": "{'id': 'iphone-xr', 'label': 'iPhone XR', 'pixels_width': 828, 'pixels_height': 1792, 'points_width': 414, 'points_height': 896, 'scale': 2, 'source': 'preset'} [(613.8, 601.0), (649.9, 506.9)]"
+        },
+        {
+          "name": "XR export keeps normalized coordinates unchanged",
+          "ok": true,
+          "detail": "clicks=3"
+        }
+      ],
+      "failure_reasons": [],
+      "logs": [
+        "logs/tests/console-pause-export.json"
+      ],
+      "screenshots": [],
+      "notes": [],
+      "extra": {
+        "session_id": "session-20261229-232933-942-021",
+        "pause_threshold": 1.0,
+        "action_types": [
+          "click",
+          "pause",
+          "click",
+          "click"
+        ],
+        "pauses": [
+          {
+            "after": "evt-38028-1-CA50E147-4364-479A-BB7B-137BBAFEEA50",
+            "duration": 6.0127,
+            "gap": 6.0127,
+            "event_id": "pause-evt-38028-1-CA50E147-4364-479A-BB7B-137BBAFEEA50"
+          }
+        ],
+        "max_pause_duration": 6.0127,
+        "quick_pairs_without_pause": 1,
+        "screen": {
+          "points_width": 375,
+          "points_height": 812,
+          "pixels_width": 1125,
+          "pixels_height": 2436,
+          "scale": 3
+        },
+        "target_screen": {
+          "id": "device-1125x2436",
+          "label": "当前连接手机",
+          "pixels_width": 1125,
+          "pixels_height": 2436,
+          "points_width": 375,
+          "points_height": 812,
+          "scale": 3,
+          "source": "device"
+        },
+        "xr_export": {
+          "target": {
+            "id": "iphone-xr",
+            "label": "iPhone XR",
+            "pixels_width": 828,
+            "pixels_height": 1792,
+            "points_width": 414,
+            "points_height": 896,
+            "scale": 2,
+            "source": "preset"
+          },
+          "clicks_x_px": [
+            613.8,
+            649.9,
+            574.1
+          ],
+          "clicks_y_px": [
+            601.0,
+            506.9,
+            523.8
+          ]
+        }
+      }
+    }
+  ],
+  "failed_checks": [],
+  "screenshots_dir": "reports/screenshots",
+  "screenshots": [],
+  "logs_dir": "logs/tests"
+}

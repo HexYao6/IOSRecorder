@@ -1,0 +1,9 @@
+Package: com.hexy.iosrecorder
+Name: IOSRecorder
+Version: 0.4.6
+Architecture: iphoneos-arm64
+Description: Operation recorder tweak for rootless jailbroken iOS (phase 4: touch capture, guardrails (idle/sleep/control lease), control channel, log rotation).
+Maintainer: HexYao6
+Author: HexYao6
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 15.0)

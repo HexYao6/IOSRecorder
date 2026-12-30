@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hexy.github.io/IOSRecorder/schemas/recording.schema.json",
+  "title": "IOSRecorder Recording",
+  "description": "Exported recording document produced by GET /record/export. Coordinates are normalized to [0,1] relative to the screen; timestamps are seconds since Unix epoch; durations are seconds. Actions may carry optional correlation fields: process_id (sender PID), event_id (unique per session) and touch_id (per-touch identifier inside the sender process). Swipe actions may carry an optional path: sampled finger trajectory from start to end (2..4096 points, sampled from coalesced touches) and path_t: timestamps of each path point in seconds relative to touch down (same length as path, first 0, last duration). Clicks and long presses may carry duration: the recorded touch hold time in seconds. A synthetic pause action is inserted between two consecutive touches when the idle gap reaches the session's pause_threshold; it carries the gap start timestamp, the gap duration and the bundle active before the gap. Optional top-level screen describes the capture device's screen; optional target_screen plus per-action *_px fields carry pixel coordinates converted for a chosen target resolution (added by the desktop console export).",
+  "type": "object",
+  "required": ["session_id", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "screen": { "$ref": "#/definitions/screen" },
+    "target_screen": { "$ref": "#/definitions/target_screen" },
+    "actions": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/action" }
+    }
+  },
+  "definitions": {
+    "normalized": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "pixel": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20000
+    },
+    "point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "$ref": "#/definitions/normalized" },
+        "y": { "$ref": "#/definitions/normalized" }
+      }
+    },
+    "px_point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "$ref": "#/definitions/pixel" },
+        "y": { "$ref": "#/definitions/pixel" }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "required": ["points_width", "points_height", "pixels_width", "pixels_height", "scale"],
+      "additionalProperties": false,
+      "properties": {
+        "points_width": { "type": "number", "minimum": 0 },
+        "points_height": { "type": "number", "minimum": 0 },
+        "pixels_width": { "type": "number", "minimum": 0 },
+        "pixels_height": { "type": "number", "minimum": 0 },
+        "scale": { "type": "number", "minimum": 0 }
+      }
+    },
+    "target_screen": {
+      "type": "object",
+      "required": ["id", "label", "pixels_width", "pixels_height"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "pixels_width": { "type": "number", "minimum": 0 },
+        "pixels_height": { "type": "number", "minimum": 0 },
+        "points_width": { "type": "number", "minimum": 0 },
+        "points_height": { "type": "number", "minimum": 0 },
+        "scale": { "type": "number", "minimum": 0 },
+        "source": { "type": "string", "minLength": 1 }
+      }
+    },
+    "correlation": {
+      "process_id": { "type": "integer", "minimum": 1 },
+      "event_id": { "type": "string", "minLength": 1 },
+      "touch_id": { "type": "string", "minLength": 1 }
+    },
+    "action": {
+      "oneOf": [
+        { "$ref": "#/definitions/click" },
+        { "$ref": "#/definitions/swipe" },
+        { "$ref": "#/definitions/long_press" },
+        { "$ref": "#/definitions/pause" }
+      ]
+    },
+    "click": {
+      "type": "object",
+      "required": ["type", "timestamp", "x", "y", "bundle_id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "click" },
+        "timestamp": { "type": "number", "minimum": 0 },
+        "x": { "$ref": "#/definitions/normalized" },
+        "y": { "$ref": "#/definitions/normalized" },
+        "x_px": { "$ref": "#/definitions/pixel" },
+        "y_px": { "$ref": "#/definitions/pixel" },
+        "duration": { "type": "number", "minimum": 0 },
+        "bundle_id": { "type": "string", "minLength": 1 },
+        "process_id": { "$ref": "#/definitions/correlation/process_id" },
+        "event_id": { "$ref": "#/definitions/correlation/event_id" },
+        "touch_id": { "$ref": "#/definitions/correlation/touch_id" }
+      }
+    },
+    "swipe": {
+      "type": "object",
+      "required": ["type", "timestamp", "start", "end", "duration", "bundle_id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "swipe" },
+        "timestamp": { "type": "number", "minimum": 0 },
+        "start": { "$ref": "#/definitions/point" },
+        "end": { "$ref": "#/definitions/point" },
+        "path": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4096,
+          "items": { "$ref": "#/definitions/point" }
+        },
+        "path_t": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4096,
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "start_px": { "$ref": "#/definitions/px_point" },
+        "end_px": { "$ref": "#/definitions/px_point" },
+        "path_px": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4096,
+          "items": { "$ref": "#/definitions/px_point" }
+        },
+        "duration": { "type": "number", "minimum": 0 },
+        "bundle_id": { "type": "string", "minLength": 1 },
+        "process_id": { "$ref": "#/definitions/correlation/process_id" },
+        "event_id": { "$ref": "#/definitions/correlation/event_id" },
+        "touch_id": { "$ref": "#/definitions/correlation/touch_id" }
+      }
+    },
+    "long_press": {
+      "type": "object",
+      "required": ["type", "timestamp", "x", "y", "duration", "bundle_id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "long_press" },
+        "timestamp": { "type": "number", "minimum": 0 },
+        "x": { "$ref": "#/definitions/normalized" },
+        "y": { "$ref": "#/definitions/normalized" },
+        "x_px": { "$ref": "#/definitions/pixel" },
+        "y_px": { "$ref": "#/definitions/pixel" },
+        "duration": { "type": "number", "minimum": 0 },
+        "bundle_id": { "type": "string", "minLength": 1 },
+        "process_id": { "$ref": "#/definitions/correlation/process_id" },
+        "event_id": { "$ref": "#/definitions/correlation/event_id" },
+        "touch_id": { "$ref": "#/definitions/correlation/touch_id" }
+      }
+    },
+    "pause": {
+      "type": "object",
+      "required": ["type", "timestamp", "duration", "bundle_id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "pause" },
+        "timestamp": { "type": "number", "minimum": 0 },
+        "duration": { "type": "number", "minimum": 0 },
+        "bundle_id": { "type": "string", "minLength": 1 },
+        "event_id": { "$ref": "#/definitions/correlation/event_id" },
+        "after_event_id": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# Local-only files (never commit)
+基本.txt
+keys/
+scripts/local.env.ps1
+plan.md
+docs/internal/
+.env
+*.local
+
+# Local agent workspace data
+.workbuddy/
+
+# Local logs, downloads, build outputs
+logs/
+artifacts/
+exports/
+packages/
+dist/
+*.deb
+
+# Python caches and generated test reports
+__pycache__/
+*.pyc
+reports/
+
+# OS junk
+.DS_Store
+Thumbs.db
+output/

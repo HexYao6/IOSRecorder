@@ -1,0 +1,171 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (must match control, build artifact and device test report)"
+        required: true
+      build_run_id:
+        description: "Successful build.yml run id for the commit that passed device testing"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and verify build run
+        id: buildrun
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          set -euo pipefail
+          INFO="$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json headSha,status,conclusion,workflowName,event)"
+          echo "$INFO"
+          HEAD_SHA="$(printf '%s' "$INFO" | python3 -c "import json,sys; print(json.load(sys.stdin)['headSha'])")"
+          STATUS="$(printf '%s' "$INFO" | python3 -c "import json,sys; print(json.load(sys.stdin)['status'])")"
+          CONCLUSION="$(printf '%s' "$INFO" | python3 -c "import json,sys; print(json.load(sys.stdin)['conclusion'])")"
+          WORKFLOW="$(printf '%s' "$INFO" | python3 -c "import json,sys; print(json.load(sys.stdin)['workflowName'])")"
+          test "$STATUS" = "completed"
+          test "$CONCLUSION" = "success"
+          test "$WORKFLOW" = "build"
+          git merge-base --is-ancestor "$HEAD_SHA" "$GITHUB_SHA"
+          echo "Verified build run $RUN_ID: commit $HEAD_SHA is an ancestor of release commit $GITHUB_SHA"
+          echo "build_commit=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Download build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -D dist
+          find dist -maxdepth 3 -type f | sort
+
+      - name: Validate version, artifact and device test report
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_release.py \
+            --version "${{ inputs.version }}" \
+            --run-id "${{ inputs.build_run_id }}" \
+            --build-commit "${{ steps.buildrun.outputs.build_commit }}" \
+            --artifact-dir dist \
+            --repo-root . \
+            --report "release/${{ inputs.version }}/device-test-report.json" | tee release-check.txt
+
+      - name: Clone package repository
+        env:
+          PUSH_TOKEN: ${{ secrets.REPO_PUSH_TOKEN }}
+          REPO: ${{ vars.REPO_REPOSITORY }}
+          SUBDIR: ${{ vars.REPO_SUBDIR }}
+        run: |
+          set -euo pipefail
+          test -n "$REPO"
+          test -n "$PUSH_TOKEN"
+          git clone "https://x-access-token:${PUSH_TOKEN}@github.com/${REPO}.git" repo-out
+          git -C repo-out config user.name "github-actions[bot]"
+          git -C repo-out config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SUBDIR="${SUBDIR#/}"
+          SUBDIR="${SUBDIR%/}"
+          OUT="repo-out${SUBDIR:+/$SUBDIR}"
+          mkdir -p "$OUT/debs"
+          echo "Publishing into: $OUT"
+
+      - name: Generate and sign repository metadata
+        env:
+          REPO_GPG_PRIVATE_KEY: ${{ secrets.REPO_GPG_PRIVATE_KEY }}
+          REPO_GPG_PASSPHRASE: ${{ secrets.REPO_GPG_PASSPHRASE }}
+          SUBDIR: ${{ vars.REPO_SUBDIR }}
+        run: |
+          set -euo pipefail
+          SUBDIR="${SUBDIR#/}"
+          SUBDIR="${SUBDIR%/}"
+          OUT="repo-out${SUBDIR:+/$SUBDIR}"
+          DEB_LOCAL="$(find dist -type f -name 'IOSRecorder_*_iphoneos-arm64.deb' | head -n 1)"
+          test -n "$DEB_LOCAL"
+          cp "$DEB_LOCAL" "$OUT/debs/$(basename "$DEB_LOCAL")"
+
+          GNUPGHOME_TMP="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME_TMP"
+          export GNUPGHOME="$GNUPGHOME_TMP"
+          cleanup() {
+            gpgconf --kill all >/dev/null 2>&1 || true
+            rm -rf "$GNUPGHOME_TMP"
+          }
+          trap cleanup EXIT
+
+          printf '%s' "$REPO_GPG_PRIVATE_KEY" | gpg --batch --import
+          gpg --list-secret-keys --keyid-format long
+
+          python3 scripts/build_sileo_repo.py \
+            --debs-dir "$OUT/debs" \
+            --out-dir "$OUT" \
+            --version "${{ inputs.version }}" \
+            --gpg-sign
+
+          gpg --verify "$OUT/Release.gpg" "$OUT/Release"
+          gpg --verify "$OUT/InRelease"
+          ls -la "$OUT" "$OUT/debs"
+
+      - name: Push repository (debs + Packages + Release + InRelease)
+        run: |
+          set -euo pipefail
+          git -C repo-out add -A
+          if git -C repo-out diff --cached --quiet; then
+            echo "No repository changes to publish"
+          else
+            git -C repo-out commit -m "Release IOSRecorder ${{ inputs.version }} (build run ${{ inputs.build_run_id }})"
+            git -C repo-out push origin HEAD:main
+          fi
+
+      - name: Verify GitHub Pages
+        env:
+          REPO_REPOSITORY: ${{ vars.REPO_REPOSITORY }}
+          REPO_SUBDIR: ${{ vars.REPO_SUBDIR }}
+        run: |
+          set -euo pipefail
+          OWNER_LOWER="$(printf '%s' "${REPO_REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')"
+          REPO_NAME="${REPO_REPOSITORY##*/}"
+          SUBDIR="${REPO_SUBDIR:-}"
+          SUBDIR="${SUBDIR#/}"
+          SUBDIR="${SUBDIR%/}"
+          BASE="https://${OWNER_LOWER}.github.io/${REPO_NAME}${SUBDIR:+/$SUBDIR}"
+          OUT="repo-out${SUBDIR:+/$SUBDIR}"
+          echo "Pages base: $BASE"
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASE/Packages" -o pages-Packages \
+              && curl -fsS "$BASE/Packages.gz" -o pages-Packages.gz \
+              && curl -fsS "$BASE/Release" -o pages-Release \
+              && curl -fsS "$BASE/InRelease" -o pages-InRelease; then
+              if cmp -s pages-Packages "$OUT/Packages" \
+                && cmp -s pages-Packages.gz "$OUT/Packages.gz" \
+                && cmp -s pages-Release "$OUT/Release" \
+                && cmp -s pages-InRelease "$OUT/InRelease"; then
+                echo "PAGES_OK attempt=$attempt"
+                echo "Source URL: $BASE/"
+                exit 0
+              fi
+              echo "Pages reachable but content not updated yet (attempt $attempt)"
+            else
+              echo "Pages not ready yet (attempt $attempt)"
+            fi
+            sleep 10
+          done
+          echo "PAGES_VERIFY_FAILED"
+          exit 1
