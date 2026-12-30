@@ -1,9 +1,9 @@
 IOSRecorder Phase 4 Device Test Report
-Generated: 2026-12-30T12:30:31+08:00
+Generated: 2026-12-30T16:47:53+08:00
 Verdict: PASS
 
 Device: iPhone10,3 | iOS 15.5 (19F77) | arch iphoneos-arm64 | Dopamine rootless (/var/jb) | udid device-b0bc55ed
-Plugin: com.hexy.iosrecorder 0.4.6 | build run 52672834865 | test apps com.hexy.iosrecorder.testapps 1.0.2
+Plugin: com.hexy.iosrecorder 0.4.7 | build commit 3384551562671cdd599c5d441f65722f056d52fe | build run 52704085462 | test apps com.hexy.iosrecorder.testapps 1.0.2
 
 Tests: 15 total, 15 passed, 0 failed, 0 skipped | Checks: 219/219 passed
 

@@ -113,6 +113,10 @@ _live_cache = {"key": None, "payload": None}
 _control = None
 _control_lock = threading.Lock()
 _archive_lock = threading.Lock()
+# Serializes export file writes: the archive watcher / stop-triggered auto
+# archive and explicit /api/export calls can otherwise race on the same target
+# path and fail with PermissionError on Windows (os.replace file in use).
+_export_lock = threading.Lock()
 _archive_watcher_started = False
 
 
@@ -644,15 +648,24 @@ def do_export(target="auto"):
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     target_slug = safe_session_slug(target_screen["id"])
     base_name = "IOSRecorder_%s_%s_%s" % (session_slug, stamp, target_slug)
-    target_path = EXPORTS_DIR / (base_name + ".json")
-    if target_path.exists():
-        index = 2
-        while (EXPORTS_DIR / ("%s-%d.json" % (base_name, index))).exists():
-            index += 1
-        target_path = EXPORTS_DIR / ("%s-%d.json" % (base_name, index))
-    tmp = target_path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(document, indent=2, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(target_path)
+    payload = json.dumps(document, indent=2, ensure_ascii=False)
+    with _export_lock:
+        target_path = EXPORTS_DIR / (base_name + ".json")
+        if target_path.exists():
+            index = 2
+            while (EXPORTS_DIR / ("%s-%d.json" % (base_name, index))).exists():
+                index += 1
+            target_path = EXPORTS_DIR / ("%s-%d.json" % (base_name, index))
+        tmp = target_path.with_name(target_path.name + ".%d.tmp" % threading.get_ident())
+        try:
+            tmp.write_text(payload, encoding="utf-8")
+            tmp.replace(target_path)
+        finally:
+            if tmp.exists():
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
     log("info", "导出成功：%s（%d 条事件，目标 %s %s，schema 校验%s）" % (
         target_path.name, len(out_actions), target_screen["label"],
         describe_resolution(target_screen), "通过" if not schema_errors else "失败"))
@@ -702,15 +715,23 @@ def do_ascript_export(target="auto", click_ms=80, move_step_ms=30, min_sleep_ms=
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     target_slug = safe_session_slug(target_screen["id"])
     base_name = "IOSRecorder_%s_%s_%s_ascript" % (session_slug, stamp, target_slug)
-    target_path = EXPORTS_DIR / (base_name + ".py")
-    if target_path.exists():
-        index = 2
-        while (EXPORTS_DIR / ("%s-%d.py" % (base_name, index))).exists():
-            index += 1
-        target_path = EXPORTS_DIR / ("%s-%d.py" % (base_name, index))
-    tmp = target_path.with_suffix(".py.tmp")
-    tmp.write_text(script, encoding="utf-8", newline="\n")
-    tmp.replace(target_path)
+    with _export_lock:
+        target_path = EXPORTS_DIR / (base_name + ".py")
+        if target_path.exists():
+            index = 2
+            while (EXPORTS_DIR / ("%s-%d.py" % (base_name, index))).exists():
+                index += 1
+            target_path = EXPORTS_DIR / ("%s-%d.py" % (base_name, index))
+        tmp = target_path.with_name(target_path.name + ".%d.tmp" % threading.get_ident())
+        try:
+            tmp.write_text(script, encoding="utf-8", newline="\n")
+            tmp.replace(target_path)
+        finally:
+            if tmp.exists():
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
     stats = converted["stats"]
     log("info", "AScript 导出成功：%s（%d 命令：click=%d long_press=%d swipe=%d move=%d sleep=%d，目标 %s %s）" % (
         target_path.name, stats["commands"], stats["clicks"], stats["long_presses"], stats["swipes"],
@@ -1048,7 +1069,11 @@ def api_export():
     target = body.get("target") or "auto"
     if target not in RESOLUTION_PRESETS and target not in ("auto", "device"):
         return jsonify({"ok": False, "error": "未知的导出分辨率 target=%s（可选 auto / iphone-x / iphone-xr）" % target}), 400
-    result, code, err = do_export(target)
+    try:
+        result, code, err = do_export(target)
+    except Exception as exc:  # noqa: BLE001
+        log("error", "导出失败：%s: %s" % (type(exc).__name__, exc))
+        return jsonify({"ok": False, "error": "导出失败：%s" % exc}), 500
     if result is None:
         return jsonify({"ok": False, "error": err}), code
     return jsonify({"ok": True, "export": result})
@@ -1086,8 +1111,12 @@ def api_export_ascript():
         min_sleep_ms = int_param("min_sleep_ms", 0, 0, 10000)
     except ValueError as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
-    result, code, err = do_ascript_export(target, click_ms=click_ms, move_step_ms=move_step_ms,
-                                          min_sleep_ms=min_sleep_ms)
+    try:
+        result, code, err = do_ascript_export(target, click_ms=click_ms, move_step_ms=move_step_ms,
+                                              min_sleep_ms=min_sleep_ms)
+    except Exception as exc:  # noqa: BLE001
+        log("error", "AScript 导出失败：%s: %s" % (type(exc).__name__, exc))
+        return jsonify({"ok": False, "error": "AScript 导出失败：%s" % exc}), 500
     if result is None:
         return jsonify({"ok": False, "error": err}), code
     return jsonify({"ok": True, "export": result})

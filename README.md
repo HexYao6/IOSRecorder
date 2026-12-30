@@ -6,13 +6,13 @@ Rootless 越狱 iOS（15–16，Dopamine + ElleKit）操作录制插件：把真
 - Sileo 软件源：`https://hexyao6.github.io/repo/iosrecorder/`（源仓库 <https://github.com/HexYao6/repo>）
 - 文档：[架构](docs/ARCHITECTURE.md) · [API 与数据格式](docs/API.md) · [部署与测试](docs/DEPLOYMENT.md)
 
-## 当前版本状态（0.4.6）
+## 当前版本状态（0.4.7）
 
 | 状态 | 结果 |
 |---|---|
 | Build Passed | ✅ GitHub Actions `build.yml`（main 分支构建成功） |
-| Device Tested | ✅ 15 项 / 219 检查 PASS（`release/0.4.6/device-test-report.json`） |
-| Released | ✅ Sileo 已发布 0.4.6（`release/0.4.6/RELEASE.md`） |
+| Device Tested | ✅ 15 项 / 219 检查 PASS（`release/0.4.7/device-test-report.json`） |
+| Released | ✅ Sileo 已发布 0.4.7（`release/0.4.7/RELEASE.md`） |
 
 ## 安装（Sileo）
 
@@ -57,7 +57,7 @@ Rootless 越狱 iOS（15–16，Dopamine + ElleKit）操作录制插件：把真
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 注入、采集、去重、IPC、控制通道、保险、休眠丢弃、日志轮转等实现细节 |
 | [docs/API.md](docs/API.md) | 设备 HTTP API、控制通道协议、导出 actions 字段、控制台后端接口 |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 环境准备、构建、真机安装、自动/交互测试、控制台使用、发布流程、故障排查 |
-| [release/0.4.6/RELEASE.md](release/0.4.6/RELEASE.md) | 最新版本发布记录与测试证据说明 |
+| [release/0.4.7/RELEASE.md](release/0.4.7/RELEASE.md) | 最新版本发布记录与测试证据说明 |
 | [schemas/recording.schema.json](schemas/recording.schema.json) | 导出 JSON 的 JSON Schema（draft-07） |
 
 ## 已知限制
