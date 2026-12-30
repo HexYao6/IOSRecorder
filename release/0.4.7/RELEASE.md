@@ -8,7 +8,7 @@
 | 主 DEB | `IOSRecorder_0.4.7_iphoneos-arm64.deb`（33,722 字节），SHA256 `3e7caecde6fcfc7f0bdf10a979d73c355d54f079694c9976c0c8dd22322cea4a` |
 | 测试 App DEB | `IOSRecorderTestApps_1.0.2_iphoneos-arm64.deb`（15,770 字节），SHA256 `599e51ea2722416a6321ba5a92f8a620f938ed1d4d5f598d89e7245e94b646a5` |
 | 真机测试报告 | `release/0.4.7/device-test-report.json`（verdict `PASS`，15/15 测试，219/219 检查，iPhone10,3 / iOS 15.5） |
-| 发布工作流 | `release.yml` run `{{PENDING_RELEASE_RUN}}`（success） |
+| 发布工作流 | `release.yml` run `52715289069`（success） |
 | 软件源仓库 | `https://github.com/HexYao6/repo`（发布目录 `iosrecorder/`） |
 | 软件源地址 | `https://hexyao6.github.io/repo/iosrecorder/` |
 | 签名公钥 | 源仓库 `iosrecorder/IOSRecorderRepo.asc` / `IOSRecorderRepo.gpg` |
@@ -30,8 +30,8 @@
 ## 发布校验
 
 1. `verify_release.py` 门禁：版本/构建 run/commit/DEB 名与 SHA256 与报告一致，必需测试全部 passed，无待测项。
-2. `release.yml` 校验 build run `52704085462` 成功且其 commit `3384551` 为发布 commit 的祖先；`build_sileo_repo.py` 生成并签署索引；推送软件源仓库 `HexYao6/repo` 的 `iosrecorder/`；GitHub Pages 逐字节比对 `PAGES_OK`。
-3. 本地独立复核：Pages `Packages` 列出 `0.4.7`；下载 `https://hexyao6.github.io/repo/iosrecorder/debs/IOSRecorder_0.4.7_iphoneos-arm64.deb` SHA256 = `3e7caecde6fcfc7f0bdf10a979d73c355d54f079694c9976c0c8dd22322cea4a`；`gpg --verify` 通过。
+2. `release.yml` run `52715289069`：校验 build run `52704085462` 成功且其 commit `3384551` 为发布 commit 的祖先；`build_sileo_repo.py` 生成并签署索引；推送软件源仓库 `HexYao6/repo` 提交 `7df39f9`「Release IOSRecorder 0.4.7 (build run 52704085462)」（`iosrecorder/`）；GitHub Pages 逐字节比对 `PAGES_OK`。
+3. 本地独立复核：Pages `Packages` 列出 `0.4.6`、`0.4.7`；下载 `https://hexyao6.github.io/repo/iosrecorder/debs/IOSRecorder_0.4.7_iphoneos-arm64.deb` SHA256 = `3e7caecde6fcfc7f0bdf10a979d73c355d54f079694c9976c0c8dd22322cea4a`；`gpg --verify` 通过。
 
 ## 交付状态
 
